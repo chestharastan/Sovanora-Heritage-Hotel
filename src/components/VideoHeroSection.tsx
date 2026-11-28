@@ -218,7 +218,10 @@ export const VideoHeroSection: React.FC = () => {
     setIntroStarted(true);
     setScrollLocked(false);
   }, []);
-  const handleLoaderExited = useCallback(() => setLoaderMounted(false), []);
+  const handleLoaderExited = useCallback(() => {
+    setLoaderMounted(false);
+    ScrollTrigger.refresh();
+  }, []);
 
   const progressPct = Math.round(progress * 100);
   const lowestPrice = Math.min(...ACCOMMODATIONS.map((r) => r.pricePerNight));

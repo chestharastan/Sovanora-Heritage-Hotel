@@ -50,7 +50,7 @@ export const EstateExplorerSection: React.FC = () => {
 
             {!active && (
               <div className="absolute inset-0">
-                {HOTEL_LOCATIONS_3D.map((loc) => (
+                {HOTEL_LOCATIONS_3D.map((loc, i) => (
                   <button
                     key={loc.id}
                     type="button"
@@ -59,10 +59,17 @@ export const EstateExplorerSection: React.FC = () => {
                     className="group absolute -translate-x-1/2 -translate-y-1/2 flex items-center gap-2"
                     aria-label={`Show ${loc.title}`}
                   >
-                    <span className="w-9 h-9 rounded-full bg-paper text-jade font-semibold inline-flex items-center justify-center shadow-[0_4px_16px_rgba(10,20,16,0.45)] ring-4 ring-paper/30 transition-colors group-hover:bg-jade group-hover:text-paper group-focus-visible:bg-jade group-focus-visible:text-paper">
-                      {placeNumber(loc)}
+                    <span className="relative inline-flex">
+                      <span
+                        className="absolute inset-0 rounded-full bg-paper animate-pin-pulse"
+                        style={{ animationDelay: `${i * 0.35}s` }}
+                        aria-hidden="true"
+                      />
+                      <span className="relative w-9 h-9 rounded-full bg-paper text-jade font-semibold inline-flex items-center justify-center shadow-[0_4px_16px_rgba(10,20,16,0.45)] transition-[transform,background-color,color] duration-300 group-hover:scale-110 group-hover:bg-jade group-hover:text-paper group-focus-visible:bg-jade group-focus-visible:text-paper">
+                        {placeNumber(loc)}
+                      </span>
                     </span>
-                    <span className="hidden md:inline-block rounded-full bg-paper/95 px-3 py-1 text-sm text-teak shadow whitespace-nowrap">
+                    <span className="hidden md:inline-block rounded-full bg-paper/95 px-3 py-1 text-sm text-teak shadow whitespace-nowrap transition-transform duration-300 group-hover:translate-x-1">
                       {loc.title}
                     </span>
                   </button>

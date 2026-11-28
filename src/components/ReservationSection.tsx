@@ -13,7 +13,7 @@ import {
   validateReservationInput,
 } from '../utils/bookingLogic';
 import { GuestStepper } from './GuestStepper';
-import { Reveal, SplitText } from './Reveal';
+import { CountUp, Reveal, SplitText } from './Reveal';
 import { scrollToElement } from '../utils/motion';
 
 type FieldErrors = Partial<Record<keyof ReservationInput, string>>;
@@ -261,7 +261,7 @@ export const ReservationSection: React.FC = () => {
                             checked ? 'border-jade' : 'border-teak/30'
                           }`}
                         >
-                          {checked && <span className="w-2.5 h-2.5 rounded-full bg-jade" />}
+                          {checked && <span className="w-2.5 h-2.5 rounded-full bg-jade animate-fade-scale-in" />}
                         </span>
                         <img
                           src={option.image}
@@ -289,7 +289,7 @@ export const ReservationSection: React.FC = () => {
                           </span>
                           {nights > 0 && (
                             <span className="block text-sm text-teak/70 tabular-nums">
-                              ${total} total
+                              <CountUp value={total} prefix="$" /> total
                             </span>
                           )}
                         </span>
@@ -457,15 +457,15 @@ export const ReservationSection: React.FC = () => {
                       <span className="text-teak/75">
                         ${estimate.nightlyRate} × {nights} {nights === 1 ? 'night' : 'nights'}
                       </span>
-                      <span className="tabular-nums">${estimate.roomSubtotal}</span>
+                      <CountUp value={estimate.roomSubtotal} prefix="$" className="tabular-nums" />
                     </div>
                     <div className="flex justify-between gap-4">
                       <span className="text-teak/75">Service charge (10%)</span>
-                      <span className="tabular-nums">${estimate.serviceAndConservationFee}</span>
+                      <CountUp value={estimate.serviceAndConservationFee} prefix="$" className="tabular-nums" />
                     </div>
                     <div className="flex justify-between items-baseline gap-4 pt-3 mt-1 border-t border-teak/10">
                       <span className="font-medium">Total</span>
-                      <span className="text-3xl font-medium tabular-nums">${estimate.totalEstimate}</span>
+                      <CountUp value={estimate.totalEstimate} prefix="$" className="text-3xl font-medium tabular-nums" />
                     </div>
                     <p className="text-sm text-teak/60 text-right">US dollars</p>
                   </div>

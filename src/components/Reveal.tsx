@@ -156,12 +156,14 @@ export const ImageReveal: React.FC<ImageRevealProps> = ({
     mm.add(MOTION_OK, () => {
       const tl = gsap.timeline({
         delay,
-        scrollTrigger: { trigger: el, start: 'top 88%', once: true },
+        scrollTrigger: { trigger: el, start: 'top 92%', once: true },
       });
+      // expo.out front-loads the wipe: most of the photo shows in the first few
+      // frames, so it never sits as an empty box next to text that's already in.
       tl.fromTo(
         el,
         { clipPath: CLIP_FROM[from](radius) },
-        { clipPath: `inset(0% 0% 0% 0% round ${radius}px)`, duration: 1.5, ease: 'expo.inOut', clearProps: 'clipPath' },
+        { clipPath: `inset(0% 0% 0% 0% round ${radius}px)`, duration: 1.3, ease: 'expo.out', clearProps: 'clipPath' },
         0
       );
       if (img) {
@@ -169,10 +171,10 @@ export const ImageReveal: React.FC<ImageRevealProps> = ({
         tl.set(img, { transition: 'none' }, 0);
         tl.fromTo(
           img,
-          { scale: 1.25 },
+          { scale: 1.2 },
           {
             scale: parallax ? 1.12 : 1,
-            duration: 1.8,
+            duration: 1.6,
             ease: EASE_REVEAL,
             // Without parallax, hand the transform back to CSS so hover zooms keep working.
             clearProps: parallax ? 'transition' : 'transform,transition',
@@ -201,3 +203,80 @@ export const ImageReveal: React.FC<ImageRevealProps> = ({
     </div>
   );
 };
+
+interface CountUpProps {
+  value: number;
+  prefix?: string;
+  className?: string;
+  /** Count up from 0 the first time it scrolls into view (otherwise glide between values). */
+  fromZeroOnView?: boolean;
+}
+
+/**
+ * A number that counts up when it appears and glides to new values when it changes.
+ * Screen readers get the real value straight away.
+ */
+export const CountUp: React.FC<CountUpProps> = ({ value, prefix = '', className, fromZeroOnView = false }) => {
+  const ref = useRef<HTMLSpanElement | null>(null);
+  const shown = useRef({ n: fromZeroOnView ? 0 : value });
+  const firstRun = useRef(true);
+
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const write = () => {
+      el.textContent = `${prefix}${Math.round(shown.current.n).toLocaleString('en-US')}`;
+    };
+    const animate = window.matchMedia(MOTION_OK).matches;
+    if (!animate) {
+      shown.current.n = value;
+      write();
+      return;
+    }
+    const onView = fromZeroOnView && firstRun.current;
+    firstRun.current = false;
+    write();
+    const tween = gsap.to(shown.current, {
+      n: value,
+      duration: onView ? 1.4 : 0.7,
+      ease: 'power3.out',
+      onUpdate: write,
+      // Start as soon as it enters the screen so "$0" is never left sitting visible.
+      scrollTrigger: onView ? { trigger: el, start: 'top bottom', once: true } : undefined,
+    });
+    return () => {
+      tween.kill();
+    };
+  }, [value, prefix, fromZeroOnView]);
+
+  return (
+    <span className={className}>
+      <span ref={ref} aria-hidden="true" />
+      <span className="sr-only">
+        {prefix}
+        {value.toLocaleString('en-US')}
+      </span>
+    </span>
+  );
+};
+
+/** Fades a dialog's backdrop in and lifts its panel into place when it opens. */
+export function useDialogEnter(
+  backdrop: React.RefObject<HTMLElement | null>,
+  panel: React.RefObject<HTMLElement | null>,
+  open: boolean
+): void {
+  useLayoutEffect(() => {
+    if (!open || !backdrop.current || !panel.current) return;
+    const mm = gsap.matchMedia();
+    mm.add(MOTION_OK, () => {
+      gsap.fromTo(backdrop.current, { opacity: 0 }, { opacity: 1, duration: 0.35, ease: 'power2.out' });
+      gsap.fromTo(
+        panel.current,
+        { opacity: 0, y: 48, scale: 0.97 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.7, ease: EASE_REVEAL, clearProps: 'transform,opacity' }
+      );
+    });
+    return () => mm.revert();
+  }, [open, backdrop, panel]);
+}

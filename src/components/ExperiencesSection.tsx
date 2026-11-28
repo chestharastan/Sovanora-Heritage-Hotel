@@ -26,21 +26,30 @@ export const ExperiencesSection: React.FC = () => {
           {EXPERIENCES.map((exp, index) => {
             const added = draft.experienceIds.includes(exp.id);
             return (
-              <li key={exp.id} className="flex flex-col">
-                <ImageReveal delay={index * 0.12} className="aspect-[4/3] overflow-hidden rounded-2xl bg-celadon-deep">
-                  <img
-                    data-reveal-img
-                    src={exp.image}
-                    alt=""
-                    className="w-full h-full object-cover"
-                    loading="lazy"
-                  />
-                </ImageReveal>
-                <h3 className="mt-5 text-2xl leading-tight">{exp.title}</h3>
-                <p className="mt-2 flex items-center gap-2 text-[0.95rem] text-teak/70">
-                  <Clock className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  {exp.duration}, {exp.schedule.toLowerCase()}
-                </p>
+              <li key={exp.id}>
+                <article
+                  className={`lift group h-full flex flex-col rounded-3xl bg-paper overflow-hidden border transition-colors ${
+                    added ? 'border-jade ring-1 ring-jade' : 'border-teak/10'
+                  }`}
+                >
+                <div className="relative aspect-[4/3] overflow-hidden bg-celadon-deep">
+                  <ImageReveal delay={index * 0.12} radius={0} className="absolute inset-0">
+                    <img
+                      data-reveal-img
+                      src={exp.image}
+                      alt=""
+                      className="w-full h-full object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]"
+                      loading="lazy"
+                    />
+                  </ImageReveal>
+                  <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-paper/92 backdrop-blur px-3 py-1 text-sm text-teak shadow-sm">
+                    <Clock className="w-3.5 h-3.5 text-jade" aria-hidden="true" />
+                    {exp.duration}
+                  </span>
+                </div>
+                <div className="p-6 flex flex-col flex-1">
+                <h3 className="text-2xl leading-tight">{exp.title}</h3>
+                <p className="mt-1.5 text-[0.95rem] text-teak/65">{exp.schedule}</p>
                 <p className="mt-3 text-[0.975rem] text-teak/80 flex-1">{exp.summary}</p>
                 <button
                   type="button"
@@ -49,7 +58,7 @@ export const ExperiencesSection: React.FC = () => {
                   className={`mt-5 self-start inline-flex items-center gap-2 rounded-full px-4 py-2 text-[0.95rem] font-medium border transition-colors ${
                     added
                       ? 'bg-jade text-paper border-jade hover:bg-jade-dark'
-                      : 'border-teak/25 text-teak hover:border-jade hover:bg-paper/60'
+                      : 'border-teak/25 text-teak hover:border-jade hover:bg-celadon/60'
                   }`}
                 >
                   {added ? (
@@ -64,6 +73,8 @@ export const ExperiencesSection: React.FC = () => {
                     </>
                   )}
                 </button>
+                </div>
+                </article>
               </li>
             );
           })}

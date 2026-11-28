@@ -199,3 +199,58 @@
 .animate-drift {
   animation: drift 2.4s ease-in-out infinite;
 }
+
+/* Cards lift and cast a soft shadow on hover. Use on an element GSAP doesn't animate. */
+.lift {
+  transition:
+    transform 600ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.lift:hover,
+.lift:focus-within {
+  transform: translateY(-6px);
+  box-shadow: 0 30px 60px -30px rgb(19 33 28 / 0.45);
+}
+
+/* Map pins: a soft ring pulses out to invite a tap */
+@keyframes pin-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  80%,
+  100% {
+    transform: scale(2.3);
+    opacity: 0;
+  }
+}
+.animate-pin-pulse {
+  animation: pin-pulse 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+/* Photos in dialogs settle from a slight zoom as they open */
+@keyframes settle {
+  from {
+    transform: scale(1.08);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+.animate-settle {
+  animation: settle 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes fade-scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.animate-fade-scale-in {
+  animation: fade-scale-in 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}

@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Expand, X } from 'lucide-react';
 import { GALLERY_ITEMS, GalleryItem } from '../data/hotelData';
 import { setScrollLocked } from '../utils/motion';
-import { Reveal, SplitText } from './Reveal';
+import { Reveal, SplitText, useDialogEnter } from './Reveal';
 
 type Filter = 'All' | GalleryItem['category'];
 
@@ -12,6 +12,8 @@ export const GallerySection: React.FC = () => {
   const [filter, setFilter] = useState<Filter>('All');
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const closeRef = useRef<HTMLButtonElement | null>(null);
+  const backdropRef = useRef<HTMLDivElement | null>(null);
+  const stageRef = useRef<HTMLDivElement | null>(null);
 
   const items = useMemo(
     () => (filter === 'All' ? GALLERY_ITEMS : GALLERY_ITEMS.filter((i) => i.category === filter)),
@@ -19,6 +21,7 @@ export const GallerySection: React.FC = () => {
   );
   const current = lightboxIndex !== null ? items[lightboxIndex] ?? null : null;
   const isOpen = lightboxIndex !== null;
+  useDialogEnter(backdropRef, stageRef, isOpen);
 
   const showNext = () =>
     setLightboxIndex((prev) => (prev === null ? null : (prev + 1) % items.length));
@@ -90,13 +93,24 @@ export const GallerySection: React.FC = () => {
                   <img
                     src={item.image}
                     alt=""
-                    className={`w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] ${
+                    className={`w-full h-full object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.07] ${
                       featured ? 'aspect-square md:aspect-auto' : 'aspect-square'
                     }`}
                     loading="lazy"
                   />
-                  <span className="absolute inset-x-0 bottom-0 p-3 pt-10 text-left text-sm sm:text-[0.95rem] text-paper bg-gradient-to-t from-night/70 to-transparent">
+                  {/* Caption rises and the gradient deepens on hover */}
+                  <span className="absolute inset-0 bg-gradient-to-t from-night/75 via-night/0 to-transparent opacity-70 transition-opacity duration-500 group-hover:opacity-100" />
+                  <span className="absolute inset-x-0 bottom-0 p-3 sm:p-4 text-left text-sm sm:text-[0.95rem] text-paper transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1">
                     {item.title}
+                    <span className="hidden sm:block max-h-0 overflow-hidden text-[0.85rem] text-paper/80 opacity-0 transition-all duration-500 group-hover:max-h-12 group-hover:opacity-100">
+                      {item.caption}
+                    </span>
+                  </span>
+                  <span
+                    className="absolute right-3 top-3 w-9 h-9 inline-flex items-center justify-center rounded-full bg-paper/90 text-teak opacity-0 scale-75 transition-all duration-500 group-hover:opacity-100 group-hover:scale-100"
+                    aria-hidden="true"
+                  >
+                    <Expand className="w-4 h-4" />
                   </span>
                 </button>
               </li>
@@ -107,6 +121,7 @@ export const GallerySection: React.FC = () => {
 
       {current && lightboxIndex !== null && (
         <div
+          ref={backdropRef}
           className="fixed inset-0 z-[60] bg-night/95 flex flex-col p-4 sm:p-8"
           role="dialog"
           aria-modal="true"
@@ -128,11 +143,13 @@ export const GallerySection: React.FC = () => {
             </button>
           </div>
 
-          <div className="relative flex-1 min-h-0 flex items-center justify-center my-4">
+          <div ref={stageRef} className="relative flex-1 min-h-0 flex items-center justify-center my-4">
+            {/* Keyed by photo so each one fades in as you step through */}
             <img
+              key={current.id}
               src={current.image}
               alt={current.caption}
-              className="max-h-full max-w-full object-contain rounded-lg"
+              className="max-h-full max-w-full object-contain rounded-lg animate-fade-scale-in"
               onClick={(e) => e.stopPropagation()}
             />
             {items.length > 1 && (
