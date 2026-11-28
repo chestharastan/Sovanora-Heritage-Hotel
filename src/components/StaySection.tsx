@@ -1,266 +1,220 @@
-import React, { useEffect, useState } from 'react';
-import { motion } from 'motion/react';
-import { ArrowUpRight, Check, X } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { BedDouble, Check, Maximize, Trees, Users, X } from 'lucide-react';
 import { ACCOMMODATIONS, AccommodationRoom } from '../data/hotelData';
+import { useBooking } from '../context/BookingContext';
 
-interface StaySectionProps {
-  onSelectRoomForReservation: (roomId: string) => void;
-}
+const RoomFacts: React.FC<{ room: AccommodationRoom }> = ({ room }) => (
+  <ul className="space-y-2 text-[0.95rem] text-teak/80">
+    <li className="flex items-center gap-2.5">
+      <Users className="w-4 h-4 text-jade shrink-0" aria-hidden="true" />
+      Sleeps up to {room.maxGuests}
+    </li>
+    <li className="flex items-center gap-2.5">
+      <BedDouble className="w-4 h-4 text-jade shrink-0" aria-hidden="true" />
+      {room.bedConfig}
+    </li>
+    <li className="flex items-center gap-2.5">
+      <Maximize className="w-4 h-4 text-jade shrink-0" aria-hidden="true" />
+      {room.sizeSqm} m²
+    </li>
+    <li className="flex items-center gap-2.5">
+      <Trees className="w-4 h-4 text-jade shrink-0" aria-hidden="true" />
+      {room.view}
+    </li>
+  </ul>
+);
 
-export const StaySection: React.FC<StaySectionProps> = ({
-  onSelectRoomForReservation,
-}) => {
-  const [selectedRoom, setSelectedRoom] = useState<AccommodationRoom | null>(null);
+export const StaySection: React.FC = () => {
+  const { draft, selectRoom, goToBooking } = useBooking();
+  const [openRoom, setOpenRoom] = useState<AccommodationRoom | null>(null);
+  const closeButtonRef = useRef<HTMLButtonElement | null>(null);
+  const lastTriggerRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
+    if (!openRoom) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setSelectedRoom(null);
+      if (e.key === 'Escape') setOpenRoom(null);
     };
-    if (selectedRoom) {
-      window.addEventListener('keydown', onKeyDown);
-    }
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [selectedRoom]);
+    window.addEventListener('keydown', onKeyDown);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    closeButtonRef.current?.focus();
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      document.body.style.overflow = previousOverflow;
+      lastTriggerRef.current?.focus({ preventScroll: true });
+    };
+  }, [openRoom]);
 
-  const handleReserveClick = (roomId: string) => {
-    setSelectedRoom(null);
-    onSelectRoomForReservation(roomId);
-    const el = document.getElementById('reservation');
-    el?.scrollIntoView({ behavior: 'smooth' });
+  const openDetails = (room: AccommodationRoom, trigger: HTMLElement) => {
+    lastTriggerRef.current = trigger;
+    setOpenRoom(room);
+  };
+
+  const handleBook = (roomId: string) => {
+    lastTriggerRef.current = null;
+    setOpenRoom(null);
+    selectRoom(roomId);
+    goToBooking();
   };
 
   return (
-    <section
-      id="stay"
-      className="relative bg-[#FAF8F4] text-[#101512] py-24 md:py-36 border-b border-[#101512]/8"
-      aria-labelledby="stay-heading"
-    >
-      <div className="max-w-[1400px] mx-auto px-6 md:px-12">
-        {/* Header */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-16 md:mb-24">
-          <div className="max-w-2xl">
-            <p className="font-mono-tabular text-[11px] uppercase tracking-[0.26em] text-[#B69A69] mb-4">
-              04 · The Stay
-            </p>
-            <h2
-              id="stay-heading"
-              className="font-serif-editorial text-4xl sm:text-5xl lg:text-6xl font-normal tracking-[-0.015em] text-[#101512] leading-[1.05] text-balance"
-            >
-              Sanctuaries of Quiet Proportion.
-            </h2>
-          </div>
-
-          <p className="text-sm md:text-base text-[#101512]/65 max-w-md leading-relaxed">
-            Three distinct architectural typologies — each conceived around natural daylight,
-            handcrafted Khmer teak, and seamless garden water views.
+    <section id="stay" className="bg-celadon py-20 md:py-28" aria-labelledby="stay-heading">
+      <div className="max-w-[1280px] mx-auto px-5 md:px-12">
+        <div className="max-w-2xl mb-10 md:mb-14">
+          <h2 id="stay-heading" className="text-4xl sm:text-5xl leading-[1.1]">
+            Rooms and villas
+          </h2>
+          <p className="mt-4 text-[1.0625rem] text-teak/80">
+            Three ways to stay. Prices are per room, per night, and always include breakfast.
           </p>
         </div>
 
-        {/* Editorial Full-Width Room Spreads (Zero repetitive card boxes) */}
-        <div className="divide-y divide-[#101512]/10 border-t border-[#101512]/10">
-          {ACCOMMODATIONS.map((room, index) => {
-            const isReversed = index % 2 === 1;
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+          {ACCOMMODATIONS.map((room) => {
+            const isSelected = draft.roomId === room.id;
             return (
-              <motion.article
+              <article
                 key={room.id}
-                initial={{ opacity: 0, y: 28 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-                className="py-14 md:py-20 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center"
+                className={`flex flex-col rounded-2xl bg-paper overflow-hidden border transition-colors ${
+                  isSelected ? 'border-silk ring-2 ring-silk/40' : 'border-teak/10'
+                }`}
               >
-                {/* Large Photographic Canvas */}
-                <div
-                  className={`lg:col-span-7 overflow-hidden bg-[#E5DDD0] group ${
-                    isReversed ? 'lg:order-2' : 'lg:order-1'
-                  }`}
+                <button
+                  type="button"
+                  onClick={(e) => openDetails(room, e.currentTarget)}
+                  className="relative block aspect-[4/3] overflow-hidden bg-celadon-deep group"
+                  aria-label={`See photos and details of the ${room.name}`}
                 >
-                  <button
-                    type="button"
-                    onClick={() => setSelectedRoom(room)}
-                    className="block w-full text-left focus:outline-none"
-                    aria-label={`Explore ${room.name} details`}
-                  >
-                    <div className="aspect-[16/10] w-full overflow-hidden">
-                      <img
-                        src={room.image}
-                        alt={`${room.name} at Sovanora Heritage Hotel & Resort`}
-                        className="w-full h-full object-cover transition-transform duration-1000 ease-out group-hover:scale-[1.04]"
-                        loading="lazy"
-                        referrerPolicy="no-referrer"
-                      />
-                    </div>
-                  </button>
-                </div>
+                  <img
+                    src={room.image}
+                    alt=""
+                    className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                    loading="lazy"
+                  />
+                  {isSelected && (
+                    <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-paper px-3 py-1 text-sm font-medium text-jade shadow">
+                      <Check className="w-4 h-4" aria-hidden="true" />
+                      In your booking
+                    </span>
+                  )}
+                </button>
 
-                {/* Minimal Editorial Description */}
-                <div
-                  className={`lg:col-span-5 flex flex-col justify-between ${
-                    isReversed ? 'lg:order-1' : 'lg:order-2'
-                  }`}
-                >
-                  <div>
-                    <div className="flex items-baseline justify-between gap-4 mb-4">
-                      <span className="font-mono-tabular text-xs uppercase tracking-[0.24em] text-[#B69A69]">
-                        {room.number} · Sanctuary
-                      </span>
-                      <span className="font-mono-tabular text-sm text-[#142D26] font-medium">
-                        From ${room.pricePerNight}{' '}
-                        <span className="text-[#101512]/50 font-normal">/ night</span>
-                      </span>
-                    </div>
+                <div className="p-6 flex flex-col flex-1">
+                  <h3 className="text-[1.75rem] leading-tight">{room.name}</h3>
+                  <p className="mt-2 text-teak/75">{room.tagline}</p>
 
-                    <h3 className="font-serif-editorial text-3xl sm:text-4xl lg:text-[2.75rem] leading-[1.08] text-[#101512] font-normal">
-                      {room.name}
-                    </h3>
-
-                    <p className="mt-3 text-sm text-[#142D26] font-medium">
-                      {room.tagline}
-                    </p>
-
-                    <p className="mt-4 text-sm text-[#101512]/68 leading-[1.75]">
-                      {room.summary}
-                    </p>
-
-                    {/* Unboxed Metadata Strip */}
-                    <div className="mt-6 pt-5 border-t border-[#101512]/10 flex flex-wrap gap-x-6 gap-y-2 text-[11px] uppercase tracking-[0.16em] text-[#101512]/65">
-                      <span className="font-mono-tabular">{room.sizeSqm} m²</span>
-                      <span>·</span>
-                      <span>Up to {room.maxGuests} Guests</span>
-                      <span>·</span>
-                      <span>{room.view}</span>
-                    </div>
+                  <div className="mt-5">
+                    <RoomFacts room={room} />
                   </div>
 
-                  <div className="mt-8 flex flex-wrap items-center gap-4">
-                    <button
-                      type="button"
-                      onClick={() => setSelectedRoom(room)}
-                      className="group inline-flex items-center gap-2 bg-[#142D26] text-[#FAF8F4] px-6 py-3 text-[11px] uppercase tracking-[0.2em] font-medium hover:bg-[#101512] transition-colors"
-                    >
-                      <span>Explore Room</span>
-                      <ArrowUpRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                    </button>
+                  <div className="mt-auto pt-6">
+                    <div className="pt-5 border-t border-teak/10 flex items-baseline gap-1.5">
+                      <span className="text-3xl font-medium text-teak tabular-nums">
+                        ${room.pricePerNight}
+                      </span>
+                      <span className="text-teak/70">per night</span>
+                    </div>
 
-                    <button
-                      type="button"
-                      onClick={() => handleReserveClick(room.id)}
-                      className="inline-flex items-center gap-2 border border-[#101512]/25 text-[#101512] px-6 py-3 text-[11px] uppercase tracking-[0.2em] font-medium hover:border-[#142D26] hover:text-[#142D26] transition-colors"
-                    >
-                      Reserve Suite
-                    </button>
+                    <div className="mt-4 flex flex-wrap gap-3">
+                      <button
+                        type="button"
+                        onClick={() => handleBook(room.id)}
+                        className="btn-primary flex-1"
+                      >
+                        Book this room
+                      </button>
+                      <button
+                        type="button"
+                        onClick={(e) => openDetails(room, e.currentTarget)}
+                        className="btn-secondary"
+                      >
+                        Details
+                      </button>
+                    </div>
                   </div>
                 </div>
-              </motion.article>
+              </article>
             );
           })}
         </div>
       </div>
 
-      {/* Light-Mode Architectural Dossier Modal */}
-      {selectedRoom && (
+      {openRoom && (
         <div
-          className="fixed inset-0 z-50 bg-[#101512]/65 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6 overflow-y-auto"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="room-modal-title"
-          onClick={() => setSelectedRoom(null)}
+          className="fixed inset-0 z-[60] bg-night/70 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-6"
+          onClick={() => setOpenRoom(null)}
         >
           <div
-            className="relative w-full max-w-4xl bg-[#FAF8F4] text-[#101512] border border-[#101512]/12 shadow-2xl overflow-hidden my-auto"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="room-modal-title"
+            className="relative w-full max-w-3xl max-h-[92svh] overflow-y-auto bg-paper rounded-t-3xl sm:rounded-3xl shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <button
+              ref={closeButtonRef}
               type="button"
-              onClick={() => setSelectedRoom(null)}
-              className="absolute top-4 right-4 z-10 bg-[#FAF8F4]/95 hover:bg-[#142D26] text-[#101512] hover:text-[#FAF8F4] p-2.5 border border-[#101512]/12 transition-colors"
-              aria-label="Close room dossier"
+              onClick={() => setOpenRoom(null)}
+              className="absolute top-4 right-4 z-10 w-10 h-10 inline-flex items-center justify-center rounded-full bg-paper/95 text-teak shadow hover:bg-celadon"
+              aria-label="Close"
             >
-              <X className="w-4 h-4" />
+              <X className="w-5 h-5" />
             </button>
 
-            <div className="aspect-[16/8.5] w-full overflow-hidden bg-[#E5DDD0]">
+            <div className="aspect-[16/9] bg-celadon">
               <img
-                src={selectedRoom.image}
-                alt={selectedRoom.name}
+                src={openRoom.image}
+                alt={`Inside the ${openRoom.name}`}
                 className="w-full h-full object-cover"
-                referrerPolicy="no-referrer"
               />
             </div>
 
-            <div className="p-6 sm:p-10">
-              <div className="flex flex-wrap items-baseline justify-between gap-4 pb-6 border-b border-[#101512]/10">
+            <div className="p-6 sm:p-8">
+              <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
-                  <p className="font-mono-tabular text-[11px] uppercase tracking-[0.24em] text-[#B69A69] mb-1.5">
-                    {selectedRoom.number} · Architectural Dossier
-                  </p>
-                  <h3
-                    id="room-modal-title"
-                    className="font-serif-editorial text-3xl sm:text-4xl text-[#101512]"
-                  >
-                    {selectedRoom.name}
+                  <h3 id="room-modal-title" className="text-3xl sm:text-4xl leading-tight">
+                    {openRoom.name}
                   </h3>
+                  <p className="mt-2 text-teak/75 max-w-[52ch]">{openRoom.summary}</p>
                 </div>
-                <div className="text-right">
-                  <p className="font-mono-tabular text-2xl text-[#142D26] font-medium">
-                    ${selectedRoom.pricePerNight}
-                  </p>
-                  <p className="text-[11px] uppercase tracking-[0.18em] text-[#101512]/55">
-                    Per Night · Breakfast Included
-                  </p>
-                </div>
+                <p className="text-right">
+                  <span className="block text-3xl font-medium tabular-nums">
+                    ${openRoom.pricePerNight}
+                  </span>
+                  <span className="text-sm text-teak/70">per night, with breakfast</span>
+                </p>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-12 gap-8 py-6">
-                <div className="md:col-span-6 space-y-4">
-                  <p className="text-sm text-[#101512]/75 leading-relaxed">
-                    {selectedRoom.summary}
-                  </p>
-                  <p className="text-xs text-[#101512]/60 leading-relaxed italic border-l border-[#B69A69] pl-4">
-                    {selectedRoom.architecturalNote}
-                  </p>
-                  <div className="pt-2 flex flex-wrap gap-x-5 gap-y-2 text-[11px] uppercase tracking-[0.16em] text-[#101512]/70 font-mono-tabular">
-                    <span>{selectedRoom.sizeSqm} m²</span>
-                    <span>·</span>
-                    <span>{selectedRoom.bedConfig}</span>
-                    <span>·</span>
-                    <span>Max {selectedRoom.maxGuests} Guests</span>
-                  </div>
+              <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-8">
+                <div>
+                  <h4 className="font-medium mb-3">The room</h4>
+                  <RoomFacts room={openRoom} />
+                  <p className="mt-4 text-[0.95rem] text-teak/70">{openRoom.architecturalNote}</p>
                 </div>
-
-                <div className="md:col-span-6">
-                  <p className="text-[11px] uppercase tracking-[0.22em] text-[#B69A69] mb-3 font-medium">
-                    Included Sanctuary Features
-                  </p>
+                <div>
+                  <h4 className="font-medium mb-3">What’s included</h4>
                   <ul className="space-y-2.5">
-                    {selectedRoom.features.map((feat) => (
-                      <li
-                        key={feat}
-                        className="flex items-start gap-2.5 text-sm text-[#101512]/80"
-                      >
-                        <Check className="w-4 h-4 text-[#142D26] shrink-0 mt-0.5" />
-                        <span>{feat}</span>
+                    {openRoom.features.map((feature) => (
+                      <li key={feature} className="flex items-start gap-2.5 text-[0.95rem] text-teak/80">
+                        <Check className="w-4 h-4 text-jade shrink-0 mt-1" aria-hidden="true" />
+                        {feature}
                       </li>
                     ))}
                   </ul>
                 </div>
               </div>
 
-              <div className="pt-6 border-t border-[#101512]/10 flex flex-wrap items-center justify-between gap-4">
-                <button
-                  type="button"
-                  onClick={() => setSelectedRoom(null)}
-                  className="text-xs uppercase tracking-[0.2em] text-[#101512]/60 hover:text-[#101512]"
-                >
-                  Return to Accommodations
+              <div className="mt-8 pt-6 border-t border-teak/10 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-3">
+                <button type="button" onClick={() => setOpenRoom(null)} className="btn-secondary">
+                  Back to rooms
                 </button>
                 <button
                   type="button"
-                  onClick={() => handleReserveClick(selectedRoom.id)}
-                  className="inline-flex items-center gap-2 bg-[#142D26] text-[#FAF8F4] px-7 py-3.5 text-[11px] uppercase tracking-[0.22em] font-medium hover:bg-[#101512] transition-colors"
+                  onClick={() => handleBook(openRoom.id)}
+                  className="btn-primary"
                 >
-                  Reserve {selectedRoom.name}
-                  <ArrowUpRight className="w-3.5 h-3.5" />
+                  Book this room
                 </button>
               </div>
             </div>

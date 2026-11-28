@@ -1,34 +1,62 @@
 @import "tailwindcss";
 
-@layer base {
-  :root {
-    --color-forest: #142D26;
-    --color-obsidian: #101512;
-    --color-ivory: #F4F0E8;
-    --color-alabaster: #FAF8F4;
-    --color-stone: #ECE6DA;
-    --color-gold: #B69A69;
-    --color-beige: #D8CCB7;
-    --font-serif: 'Cormorant Garamond', Georgia, serif;
-    --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-mono: 'JetBrains Mono', monospace;
-  }
+/*
+  Sovanora design tokens — drawn from the hotel's own materials:
+  rice-paper walls, celadon pottery, lotus-pond jade, teak, golden silk.
+*/
+@theme {
+  --color-paper: #F8F8F3;
+  --color-celadon: #E5ECE4;
+  --color-celadon-deep: #CCDACD;
+  --color-jade: #1F4D40;
+  --color-jade-dark: #163A30;
+  --color-teak: #2B2119;
+  --color-silk: #C1913A;
+  --color-silk-deep: #8A621D;
+  --color-night: #13211C;
+  --color-alert: #A3361F;
 
+  --font-display: 'Marcellus', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Kantumruy Pro', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+@layer base {
   html {
     font-family: var(--font-sans);
-    background-color: #F4F0E8;
-    color: #101512;
+    background-color: var(--color-paper);
+    color: var(--color-teak);
     scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
   }
 
   body {
-    background-color: #F4F0E8;
-    color: #101512;
     overflow-x: hidden;
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
   }
 
   section[id] {
     scroll-margin-top: 72px;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-silk);
+    outline-offset: 3px;
+  }
+
+  /* Native date pickers: keep the calendar icon tinted to the palette */
+  input[type='date']::-webkit-calendar-picker-indicator {
+    opacity: 0.6;
+    cursor: pointer;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -46,34 +74,62 @@
   }
 }
 
-.font-serif-editorial {
-  font-family: var(--font-serif);
-}
+@layer components {
+  /* Shared form field style used by the booking forms */
+  .field {
+    width: 100%;
+    border-radius: 0.5rem;
+    border: 1px solid color-mix(in srgb, var(--color-teak) 22%, transparent);
+    background: #fff;
+    padding: 0.75rem 0.875rem;
+    font-size: 1rem;
+    color: var(--color-teak);
+    transition: border-color 150ms, box-shadow 150ms;
+  }
+  .field::placeholder {
+    color: color-mix(in srgb, var(--color-teak) 45%, transparent);
+  }
+  .field:focus {
+    outline: none;
+    border-color: var(--color-jade);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-jade) 18%, transparent);
+  }
+  .field[aria-invalid='true'] {
+    border-color: var(--color-alert);
+  }
 
-.font-sans-geometric {
-  font-family: var(--font-sans);
-}
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 9999px;
+    background: var(--color-jade);
+    color: var(--color-paper);
+    padding: 0.8rem 1.5rem;
+    font-weight: 500;
+    font-size: 0.975rem;
+    transition: background-color 150ms;
+  }
+  .btn-primary:hover {
+    background: var(--color-jade-dark);
+  }
 
-.font-mono-tabular {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-}
-
-.text-balance {
-  text-wrap: balance;
-}
-
-/* Custom subtle scrollbars for editorial feel */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-::-webkit-scrollbar-track {
-  background: #F4F0E8;
-}
-::-webkit-scrollbar-thumb {
-  background: #C7B99F;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #142D26;
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 9999px;
+    border: 1px solid color-mix(in srgb, var(--color-teak) 25%, transparent);
+    color: var(--color-teak);
+    padding: 0.8rem 1.5rem;
+    font-weight: 500;
+    font-size: 0.975rem;
+    transition: border-color 150ms, background-color 150ms;
+  }
+  .btn-secondary:hover {
+    border-color: var(--color-jade);
+    background: color-mix(in srgb, var(--color-jade) 6%, transparent);
+  }
 }

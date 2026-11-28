@@ -1,102 +1,80 @@
 import React from 'react';
+import { Mail, MapPin, Phone } from 'lucide-react';
 import { BRAND_INFO } from '../data/hotelData';
 
+const LINKS = [
+  { label: 'About', href: '#story' },
+  { label: 'Rooms and villas', href: '#stay' },
+  { label: 'Hotel map', href: '#explore-3d' },
+  { label: 'Things to do', href: '#experiences' },
+  { label: 'Dining', href: '#dining' },
+  { label: 'Photos', href: '#gallery' },
+  { label: 'Book your stay', href: '#reservation' },
+];
+
 export const Footer: React.FC = () => {
+  const tel = BRAND_INFO.phone.replace(/\s/g, '');
+
   return (
-    <footer className="bg-[#101512] text-[#F4F0E8] pt-20 pb-12 border-t border-[#FAF8F4]/10">
-      <div className="max-w-[1400px] mx-auto px-6 md:px-12">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-12 pb-16 border-b border-[#FAF8F4]/12">
-          {/* Brand Column */}
+    <footer className="bg-night text-paper/80 pt-16 md:pt-20 pb-28 sm:pb-12">
+      <div className="max-w-[1280px] mx-auto px-5 md:px-12">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-paper/12">
           <div className="md:col-span-5">
             <a
               href="#hero-section"
-              className="font-serif-editorial text-2xl md:text-3xl tracking-[0.26em] uppercase text-[#FAF8F4]"
+              className="font-display text-2xl tracking-[0.22em] uppercase text-paper"
             >
               {BRAND_INFO.shortName}
             </a>
-            <p className="mt-3 font-serif-editorial italic text-xl text-[#D8CCB7]">
-              {BRAND_INFO.tagline}
-            </p>
-            <p className="mt-4 text-xs text-[#F4F0E8]/60 leading-relaxed max-w-sm">
-              {BRAND_INFO.fullName} — an intimate Cambodian sanctuary dedicated to classical
-              Khmer craft, tranquil water courts, and unhurried stillness.
+            <p className="mt-4 font-display text-2xl text-paper/90 leading-snug max-w-sm">
+              Discover the beauty of stillness.
             </p>
           </div>
 
-          {/* Navigation Column */}
-          <div className="md:col-span-3">
-            <p className="font-mono-tabular text-[10px] uppercase tracking-[0.24em] text-[#B69A69] mb-4">
-              Explore
-            </p>
-            <ul className="space-y-2.5 text-sm text-[#F4F0E8]/75">
-              <li>
-                <a href="#explore-3d" className="hover:text-[#FAF8F4] transition-colors">
-                  Sanctuary Estate Map
+          <div className="md:col-span-4">
+            <h2 className="font-sans font-medium text-paper text-base">Contact us</h2>
+            <ul className="mt-4 space-y-3">
+              <li className="flex items-start gap-3">
+                <MapPin className="w-4 h-4 mt-1 shrink-0 text-silk" aria-hidden="true" />
+                <span>{BRAND_INFO.address}</span>
+              </li>
+              <li className="flex items-start gap-3">
+                <Phone className="w-4 h-4 mt-1 shrink-0 text-silk" aria-hidden="true" />
+                <a href={`tel:${tel}`} className="hover:text-paper underline-offset-4 hover:underline">
+                  {BRAND_INFO.phone}
                 </a>
               </li>
-              <li>
-                <a href="#story" className="hover:text-[#FAF8F4] transition-colors">
-                  Our Heritage Story
-                </a>
-              </li>
-              <li>
-                <a href="#stay" className="hover:text-[#FAF8F4] transition-colors">
-                  Rooms & Pool Villas
-                </a>
-              </li>
-              <li>
-                <a href="#experiences" className="hover:text-[#FAF8F4] transition-colors">
-                  Battambang Experiences
-                </a>
-              </li>
-              <li>
-                <a href="#dining" className="hover:text-[#FAF8F4] transition-colors">
-                  Lotus & Ember Dining
-                </a>
-              </li>
-              <li>
-                <a href="#gallery" className="hover:text-[#FAF8F4] transition-colors">
-                  Photographic Gallery
+              <li className="flex items-start gap-3">
+                <Mail className="w-4 h-4 mt-1 shrink-0 text-silk" aria-hidden="true" />
+                <a
+                  href={`mailto:${BRAND_INFO.email}`}
+                  className="hover:text-paper underline-offset-4 hover:underline break-all"
+                >
+                  {BRAND_INFO.email}
                 </a>
               </li>
             </ul>
           </div>
 
-          {/* Contact Column */}
-          <div className="md:col-span-4">
-            <p className="font-mono-tabular text-[10px] uppercase tracking-[0.24em] text-[#B69A69] mb-4">
-              Sanctuary Concierge
-            </p>
-            <address className="not-italic space-y-2.5 text-sm text-[#F4F0E8]/75">
-              <p>{BRAND_INFO.address}</p>
-              <p className="font-mono-tabular text-xs text-[#D8CCB7]">
-                {BRAND_INFO.coordinates}
-              </p>
-              <p className="pt-2">{BRAND_INFO.phone}</p>
-              <p>{BRAND_INFO.email}</p>
-            </address>
-
-            <div className="mt-6 flex items-center gap-6 text-[11px] uppercase tracking-[0.2em] text-[#F4F0E8]/55">
-              <a href="#gallery" className="hover:text-[#FAF8F4] transition-colors">
-                Instagram
-              </a>
-              <a href="#story" className="hover:text-[#FAF8F4] transition-colors">
-                Journal
-              </a>
-              <a href="#reservation" className="hover:text-[#FAF8F4] transition-colors">
-                Reservations
-              </a>
-            </div>
-          </div>
+          <nav className="md:col-span-3" aria-label="Footer">
+            <h2 className="font-sans font-medium text-paper text-base">Explore</h2>
+            <ul className="mt-4 space-y-2.5">
+              {LINKS.map((link) => (
+                <li key={link.href}>
+                  <a href={link.href} className="hover:text-paper underline-offset-4 hover:underline">
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
         </div>
 
-        {/* Bottom Discreet Portfolio Demonstration Notice */}
-        <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-[11px] text-[#F4F0E8]/45">
-          <p>© {new Date().getFullYear()} {BRAND_INFO.fullName}. All rights reserved.</p>
+        <div className="pt-8 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm text-paper/55">
           <p>
-            Sovanora Heritage Hotel & Resort is a fictional hospitality concept created for
-            architectural and interactive portfolio demonstration.
+            © {new Date().getFullYear()} {BRAND_INFO.fullName}
           </p>
+          <p>A fictional hotel, made as a design portfolio piece.</p>
         </div>
       </div>
     </footer>

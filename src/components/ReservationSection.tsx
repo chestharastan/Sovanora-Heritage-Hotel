@@ -1,472 +1,595 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { Check, ArrowRight, RotateCcw } from 'lucide-react';
-import { ACCOMMODATIONS, BRAND_INFO } from '../data/hotelData';
+import React, { useMemo, useState } from 'react';
+import { AlertCircle, Check, CheckCircle2, Plus } from 'lucide-react';
+import { ACCOMMODATIONS, BRAND_INFO, EXPERIENCES } from '../data/hotelData';
+import { useBooking } from '../context/BookingContext';
 import {
+  addDaysIso,
   calculateReservationEstimate,
+  calculateStayNights,
   ConfirmedReservation,
+  formatStayDate,
   generateConfirmationCode,
   ReservationInput,
   validateReservationInput,
 } from '../utils/bookingLogic';
+import { GuestStepper } from './GuestStepper';
 
-interface ReservationSectionProps {
-  preselectedRoomId?: string;
-}
+type FieldErrors = Partial<Record<keyof ReservationInput, string>>;
 
-function getDefaultDates() {
-  const today = new Date();
-  const checkInDate = new Date(today.getTime() + 14 * 86400000);
-  const checkOutDate = new Date(today.getTime() + 17 * 86400000);
-  const fmt = (d: Date) => d.toISOString().slice(0, 10);
-  return { checkIn: fmt(checkInDate), checkOut: fmt(checkOutDate) };
-}
+/** Where to send focus for each field when the form has errors, in page order. */
+const ERROR_TARGETS: Array<[keyof ReservationInput, string]> = [
+  ['checkIn', '#res-checkin'],
+  ['checkOut', '#res-checkout'],
+  ['roomId', 'input[name="room"]:not(:disabled)'],
+  ['guests', 'input[name="room"]:checked'],
+  ['guestName', '#res-name'],
+  ['guestEmail', '#res-email'],
+];
 
-export const ReservationSection: React.FC<ReservationSectionProps> = ({
-  preselectedRoomId,
-}) => {
-  const defaults = useMemo(() => getDefaultDates(), []);
+const ErrorText: React.FC<{ id: string; message?: string }> = ({ id, message }) =>
+  message ? (
+    <p id={id} className="mt-2 flex items-start gap-1.5 text-[0.95rem] text-alert">
+      <AlertCircle className="w-4 h-4 mt-1 shrink-0" aria-hidden="true" />
+      {message}
+    </p>
+  ) : null;
 
-  const [form, setForm] = useState<ReservationInput>({
-    checkIn: defaults.checkIn,
-    checkOut: defaults.checkOut,
-    guests: 2,
-    roomId: preselectedRoomId || ACCOMMODATIONS[1].id,
+const Step: React.FC<{ n: number; title: string; children: React.ReactNode }> = ({
+  n,
+  title,
+  children,
+}) => (
+  // aria-labelledby instead of <legend>: legends ignore padding and sit on the divider line.
+  <fieldset aria-labelledby={`step-${n}-title`} className="py-8 first:pt-0 last:pb-0">
+    <h3 id={`step-${n}-title`} className="flex items-center gap-3 text-2xl">
+      <span
+        className="w-9 h-9 rounded-full bg-jade text-paper font-sans text-base font-semibold inline-flex items-center justify-center"
+        aria-hidden="true"
+      >
+        {n}
+      </span>
+      <span>
+        <span className="sr-only">Step {n}: </span>
+        {title}
+      </span>
+    </h3>
+    <div className="mt-5">{children}</div>
+  </fieldset>
+);
+
+export const ReservationSection: React.FC = () => {
+  const { draft, today, setCheckIn, setCheckOut, setGuests, selectRoom, toggleExperience } =
+    useBooking();
+
+  const [contact, setContact] = useState({
     guestName: '',
     guestEmail: '',
     guestPhone: '',
     specialRequests: '',
   });
-
-  const [errors, setErrors] = useState<Partial<Record<keyof ReservationInput, string>>>({});
+  const [submitted, setSubmitted] = useState(false);
   const [confirmation, setConfirmation] = useState<ConfirmedReservation | null>(null);
 
-  useEffect(() => {
-    if (!preselectedRoomId) return;
-    const room = ACCOMMODATIONS.find((r) => r.id === preselectedRoomId);
-    if (!room) return;
-    setForm((prev) => ({
-      ...prev,
-      roomId: room.id,
-      guests: Math.min(prev.guests, room.maxGuests),
-    }));
-    setConfirmation(null);
-  }, [preselectedRoomId]);
-
-  const estimate = useMemo(
-    () => calculateReservationEstimate(form.roomId, form.checkIn, form.checkOut),
-    [form.roomId, form.checkIn, form.checkOut]
-  );
-
-  const selectedRoom = estimate.room;
-
-  const updateField = <K extends keyof ReservationInput>(
-    field: K,
-    value: ReservationInput[K]
-  ) => {
-    setForm((prev) => {
-      const next = { ...prev, [field]: value };
-      if (field === 'roomId') {
-        const nextRoom = ACCOMMODATIONS.find((r) => r.id === value);
-        if (nextRoom && next.guests > nextRoom.maxGuests) {
-          next.guests = nextRoom.maxGuests;
-        }
-      }
-      return next;
-    });
-    if (errors[field]) {
-      setErrors((prev) => {
-        const copy = { ...prev };
-        delete copy[field];
-        return copy;
-      });
-    }
+  const input: ReservationInput = {
+    checkIn: draft.checkIn,
+    checkOut: draft.checkOut,
+    guests: draft.guests,
+    roomId: draft.roomId,
+    experienceIds: draft.experienceIds,
+    ...contact,
   };
+
+  // Errors appear after the first attempt and then update live as the guest fixes them.
+  const errors: FieldErrors = submitted ? validateReservationInput(input, { today }).errors : {};
+  const errorCount = Object.keys(errors).length;
+
+  const room = ACCOMMODATIONS.find((r) => r.id === draft.roomId) ?? null;
+  const nights = calculateStayNights(draft.checkIn, draft.checkOut);
+  const estimate = useMemo(
+    () => calculateReservationEstimate(draft.roomId, draft.checkIn, draft.checkOut),
+    [draft.roomId, draft.checkIn, draft.checkOut]
+  );
+  const roomTooSmall = room !== null && draft.guests > room.maxGuests;
+  const chosenExperiences = EXPERIENCES.filter((e) => draft.experienceIds.includes(e.id));
+
+  const updateContact = (field: keyof typeof contact, value: string) =>
+    setContact((prev) => ({ ...prev, [field]: value }));
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const validation = validateReservationInput(form);
-    if (!validation.valid) {
-      setErrors(validation.errors);
+    setSubmitted(true);
+    const result = validateReservationInput(input, { today });
+    if (!result.valid) {
+      const first = ERROR_TARGETS.find(([field]) => result.errors[field]);
+      const target = first ? document.querySelector<HTMLElement>(first[1]) : null;
+      target?.focus({ preventScroll: true });
+      target?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
 
-    const code = generateConfirmationCode(form);
     setConfirmation({
-      referenceCode: code,
+      referenceCode: generateConfirmationCode(input),
       createdAtIso: new Date().toISOString(),
-      input: { ...form },
+      input: { ...input },
       estimate,
     });
-    setErrors({});
+    setSubmitted(false);
+    window.requestAnimationFrame(() => {
+      document.getElementById('reservation')?.scrollIntoView({ behavior: 'smooth' });
+      document.getElementById('confirmation-heading')?.focus({ preventScroll: true });
+    });
   };
 
-  const handleReset = () => {
+  const startNewBooking = () => {
     setConfirmation(null);
-    setForm((prev) => ({
-      ...prev,
-      guestName: '',
-      guestEmail: '',
-      guestPhone: '',
-      specialRequests: '',
-    }));
+    setContact({ guestName: '', guestEmail: '', guestPhone: '', specialRequests: '' });
   };
+
+  const labelClass = 'block font-medium mb-1.5';
+  const optional = <span className="font-normal text-teak/60">(optional)</span>;
+  const describedBy = (field: keyof ReservationInput) =>
+    errors[field] ? `err-${field}` : undefined;
 
   return (
-    <section
-      id="reservation"
-      className="relative bg-[#FAF8F4] text-[#101512] py-24 md:py-36"
-      aria-labelledby="reservation-heading"
-    >
-      <div className="max-w-[1400px] mx-auto px-6 md:px-12">
-        {/* Header */}
-        <div className="max-w-2xl mb-14 md:mb-16">
-          <p className="font-mono-tabular text-[11px] uppercase tracking-[0.26em] text-[#B69A69] mb-4">
-            09 · Private Reservations
-          </p>
+    <section id="reservation" className="bg-paper py-20 md:py-28" aria-labelledby="reservation-heading">
+      <div className="max-w-[1280px] mx-auto px-5 md:px-12">
+        <div className="max-w-2xl mb-10 md:mb-14">
           <h2
             id="reservation-heading"
-            className="font-serif-editorial text-4xl sm:text-5xl lg:text-6xl font-normal tracking-[-0.015em] text-[#101512] leading-[1.05] text-balance"
+            tabIndex={-1}
+            className="text-4xl sm:text-5xl leading-[1.1] focus:outline-none"
           >
-            Your Story Begins at Sovanora.
+            Book your stay
           </h2>
-          <p className="mt-4 text-sm md:text-base text-[#101512]/65 leading-relaxed">
-            Compose your dates and sanctuary preference below. Our concierge responds personally
-            with airport transfers and private itinerary options.
+          <p className="mt-4 text-[1.0625rem] text-teak/80">
+            Three quick steps. You don’t pay anything now. Prefer to talk? Call{' '}
+            <a
+              href={`tel:${BRAND_INFO.phone.replace(/\s/g, '')}`}
+              className="text-jade underline underline-offset-4 whitespace-nowrap"
+            >
+              {BRAND_INFO.phone}
+            </a>
+            .
           </p>
         </div>
 
         {confirmation ? (
-          /* Interactive Demonstration Confirmation Folio */
-          <div className="bg-[#F4F0E8] border border-[#142D26]/20 p-8 sm:p-12 max-w-3xl">
-            <div className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-[#101512]/12">
-              <div>
-                <p className="font-mono-tabular text-[11px] uppercase tracking-[0.24em] text-[#142D26] font-medium mb-1">
-                  Reservation Request Confirmed
-                </p>
-                <h3 className="font-serif-editorial text-3xl sm:text-4xl text-[#101512]">
-                  We Look Forward to Welcoming You, {confirmation.input.guestName}.
-                </h3>
-              </div>
-              <div className="bg-[#142D26] text-[#FAF8F4] px-4 py-2.5">
-                <p className="text-[10px] uppercase tracking-[0.2em] text-[#D8CCB7]">
-                  Reference
-                </p>
-                <p className="font-mono-tabular text-base font-medium">
-                  {confirmation.referenceCode}
-                </p>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 py-7 border-b border-[#101512]/12 text-sm">
-              <div>
-                <p className="text-[10px] uppercase tracking-[0.2em] text-[#101512]/50 mb-1">
-                  Sanctuary
-                </p>
-                <p className="font-serif-editorial text-xl text-[#101512]">
-                  {confirmation.estimate.room.name}
-                </p>
-                <p className="text-xs text-[#101512]/60 mt-0.5">
-                  {confirmation.input.guests}{' '}
-                  {confirmation.input.guests === 1 ? 'Guest' : 'Guests'}
-                </p>
-              </div>
-              <div>
-                <p className="text-[10px] uppercase tracking-[0.2em] text-[#101512]/50 mb-1">
-                  Dates
-                </p>
-                <p className="font-mono-tabular text-sm text-[#101512]">
-                  {confirmation.input.checkIn} → {confirmation.input.checkOut}
-                </p>
-                <p className="text-xs text-[#101512]/60 mt-0.5">
-                  {confirmation.estimate.nights}{' '}
-                  {confirmation.estimate.nights === 1 ? 'Night' : 'Nights'}
-                </p>
-              </div>
-              <div>
-                <p className="text-[10px] uppercase tracking-[0.2em] text-[#101512]/50 mb-1">
-                  Estimated Total
-                </p>
-                <p className="font-mono-tabular text-2xl text-[#142D26] font-medium">
-                  ${confirmation.estimate.totalEstimate}
-                </p>
-                <p className="text-xs text-[#101512]/60 mt-0.5">
-                  Includes 10% conservation & service
-                </p>
-              </div>
-            </div>
-
-            <div className="py-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <p className="text-xs text-[#101512]/62 max-w-md leading-relaxed">
-                Demonstration booking confirmation for {BRAND_INFO.fullName}. No payment has been
-                charged and no external reservation was transmitted.
-              </p>
-              <button
-                type="button"
-                onClick={handleReset}
-                className="inline-flex items-center gap-2 border border-[#101512]/25 px-5 py-2.5 text-[11px] uppercase tracking-[0.2em] text-[#101512] hover:bg-[#142D26] hover:text-[#FAF8F4] hover:border-[#142D26] transition-colors shrink-0"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-                Modify Request
-              </button>
-            </div>
-          </div>
+          <Confirmation
+            confirmation={confirmation}
+            onEdit={() => setConfirmation(null)}
+            onNew={startNewBooking}
+          />
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
-            {/* Left Form */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
             <form
+              id="booking-form"
               onSubmit={handleSubmit}
               noValidate
-              className="lg:col-span-7 bg-[#F4F0E8] border border-[#101512]/10 p-6 sm:p-10 space-y-6"
+              className="lg:col-span-7 rounded-3xl bg-white border border-teak/10 p-5 sm:p-8 divide-y divide-teak/10"
             >
-              {/* Accommodation Selection */}
-              <div>
-                <label className="block text-[11px] uppercase tracking-[0.22em] text-[#101512]/70 mb-3 font-medium">
-                  Select Accommodation
-                </label>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  {ACCOMMODATIONS.map((room) => {
-                    const active = form.roomId === room.id;
+              {/* Step 1 */}
+              <Step n={1} title="Dates and guests">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label htmlFor="res-checkin" className={labelClass}>
+                      Check-in
+                    </label>
+                    <input
+                      id="res-checkin"
+                      type="date"
+                      min={today}
+                      value={draft.checkIn}
+                      onChange={(e) => setCheckIn(e.target.value)}
+                      aria-invalid={Boolean(errors.checkIn)}
+                      aria-describedby={describedBy('checkIn')}
+                      className="field tabular-nums"
+                    />
+                    <ErrorText id="err-checkIn" message={errors.checkIn} />
+                  </div>
+                  <div>
+                    <label htmlFor="res-checkout" className={labelClass}>
+                      Check-out
+                      {nights > 0 && (
+                        <span className="font-normal text-teak/65">
+                          {' '}
+                          ({nights} {nights === 1 ? 'night' : 'nights'})
+                        </span>
+                      )}
+                    </label>
+                    <input
+                      id="res-checkout"
+                      type="date"
+                      min={draft.checkIn ? addDaysIso(draft.checkIn, 1) : today}
+                      value={draft.checkOut}
+                      onChange={(e) => setCheckOut(e.target.value)}
+                      aria-invalid={Boolean(errors.checkOut)}
+                      aria-describedby={describedBy('checkOut')}
+                      className="field tabular-nums"
+                    />
+                    <ErrorText id="err-checkOut" message={errors.checkOut} />
+                  </div>
+                </div>
+
+                <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+                  <span id="res-guests-label" className="font-medium">
+                    Guests
+                  </span>
+                  <GuestStepper id="res-guests" value={draft.guests} onChange={setGuests} />
+                </div>
+                <p className="mt-2 text-[0.95rem] text-teak/65">
+                  Our biggest suite sleeps 4. For larger groups, please call us.
+                </p>
+              </Step>
+
+              {/* Step 2 */}
+              <Step n={2} title="Choose a room">
+                <div className="space-y-3">
+                  {ACCOMMODATIONS.map((option) => {
+                    const fits = draft.guests <= option.maxGuests;
+                    const checked = draft.roomId === option.id;
+                    const total = calculateReservationEstimate(
+                      option.id,
+                      draft.checkIn,
+                      draft.checkOut
+                    ).totalEstimate;
                     return (
-                      <button
-                        key={room.id}
-                        type="button"
-                        onClick={() => updateField('roomId', room.id)}
-                        className={`text-left p-4 border transition-colors ${
-                          active
-                            ? 'bg-[#142D26] text-[#FAF8F4] border-[#142D26]'
-                            : 'bg-[#FAF8F4] text-[#101512] border-[#101512]/12 hover:border-[#142D26]/50'
+                      <label
+                        key={option.id}
+                        className={`relative flex items-center gap-3 sm:gap-4 rounded-2xl border p-3 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-silk has-[:focus-visible]:outline-offset-2 ${
+                          checked
+                            ? 'border-jade bg-celadon/60 ring-1 ring-jade'
+                            : fits
+                              ? 'border-teak/15 hover:border-jade/60 cursor-pointer'
+                              : 'border-teak/10 opacity-60 cursor-not-allowed'
                         }`}
                       >
-                        <div className="flex items-center justify-between mb-1.5">
-                          <span
-                            className={`font-mono-tabular text-[10px] ${
-                              active ? 'text-[#D8CCB7]' : 'text-[#B69A69]'
-                            }`}
-                          >
-                            {room.number}
+                        <input
+                          type="radio"
+                          name="room"
+                          value={option.id}
+                          checked={checked}
+                          disabled={!fits && !checked}
+                          onChange={() => selectRoom(option.id)}
+                          aria-describedby={checked && roomTooSmall ? 'room-warning' : undefined}
+                          className="sr-only"
+                        />
+                        <span
+                          aria-hidden="true"
+                          className={`shrink-0 w-5 h-5 rounded-full border-2 inline-flex items-center justify-center ${
+                            checked ? 'border-jade' : 'border-teak/30'
+                          }`}
+                        >
+                          {checked && <span className="w-2.5 h-2.5 rounded-full bg-jade" />}
+                        </span>
+                        <img
+                          src={option.image}
+                          alt=""
+                          className="w-20 h-16 sm:w-28 sm:h-20 rounded-xl object-cover shrink-0"
+                          loading="lazy"
+                        />
+                        <span className="flex-1 min-w-0">
+                          <span className="block font-medium text-[1.0625rem] leading-snug">
+                            {option.name}
                           </span>
-                          <span className="font-mono-tabular text-xs font-medium">
-                            ${room.pricePerNight}
+                          <span className="block text-sm text-teak/70">
+                            Sleeps up to {option.maxGuests}, {option.sizeSqm} m²
                           </span>
-                        </div>
-                        <p className="font-serif-editorial text-lg leading-tight">
-                          {room.name}
-                        </p>
-                      </button>
+                          {!fits && (
+                            <span className="block text-sm text-alert">
+                              Too small for {draft.guests} guests
+                            </span>
+                          )}
+                        </span>
+                        <span className="text-right shrink-0">
+                          <span className="block font-medium text-[1.0625rem] tabular-nums">
+                            ${option.pricePerNight}
+                            <span className="text-sm font-normal text-teak/70"> /night</span>
+                          </span>
+                          {nights > 0 && (
+                            <span className="block text-sm text-teak/70 tabular-nums">
+                              ${total} total
+                            </span>
+                          )}
+                        </span>
+                      </label>
                     );
                   })}
                 </div>
-              </div>
+                {roomTooSmall && room && (
+                  <p id="room-warning" className="mt-3 flex items-start gap-1.5 text-[0.95rem] text-alert">
+                    <AlertCircle className="w-4 h-4 mt-1 shrink-0" aria-hidden="true" />
+                    The {room.name} sleeps up to {room.maxGuests}. Choose fewer guests or a bigger room.
+                  </p>
+                )}
+                {!roomTooSmall && <ErrorText id="err-roomId" message={errors.roomId} />}
+              </Step>
 
-              {/* Dates & Guests */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div>
-                  <label
-                    htmlFor="res-checkin"
-                    className="block text-[11px] uppercase tracking-[0.2em] text-[#101512]/70 mb-2"
-                  >
-                    Check-In
-                  </label>
-                  <input
-                    id="res-checkin"
-                    type="date"
-                    value={form.checkIn}
-                    onChange={(e) => updateField('checkIn', e.target.value)}
-                    className="w-full bg-[#FAF8F4] border border-[#101512]/16 px-3.5 py-2.5 text-sm font-mono-tabular text-[#101512] focus:outline-none focus:border-[#142D26]"
-                  />
-                  {errors.checkIn && (
-                    <p className="mt-1.5 text-xs text-red-700">{errors.checkIn}</p>
-                  )}
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="res-checkout"
-                    className="block text-[11px] uppercase tracking-[0.2em] text-[#101512]/70 mb-2"
-                  >
-                    Check-Out
-                  </label>
-                  <input
-                    id="res-checkout"
-                    type="date"
-                    value={form.checkOut}
-                    onChange={(e) => updateField('checkOut', e.target.value)}
-                    className="w-full bg-[#FAF8F4] border border-[#101512]/16 px-3.5 py-2.5 text-sm font-mono-tabular text-[#101512] focus:outline-none focus:border-[#142D26]"
-                  />
-                  {errors.checkOut && (
-                    <p className="mt-1.5 text-xs text-red-700">{errors.checkOut}</p>
-                  )}
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="res-guests"
-                    className="block text-[11px] uppercase tracking-[0.2em] text-[#101512]/70 mb-2"
-                  >
-                    Guests (Max {selectedRoom.maxGuests})
-                  </label>
-                  <select
-                    id="res-guests"
-                    value={form.guests}
-                    onChange={(e) => updateField('guests', Number(e.target.value))}
-                    className="w-full bg-[#FAF8F4] border border-[#101512]/16 px-3.5 py-2.5 text-sm font-mono-tabular text-[#101512] focus:outline-none focus:border-[#142D26]"
-                  >
-                    {Array.from({ length: selectedRoom.maxGuests }, (_, i) => i + 1).map(
-                      (count) => (
-                        <option key={count} value={count}>
-                          {count} {count === 1 ? 'Guest' : 'Guests'}
-                        </option>
-                      )
+              {/* Step 3 */}
+              <Step n={3} title="Your details">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="sm:col-span-2">
+                    <label htmlFor="res-name" className={labelClass}>
+                      Full name
+                    </label>
+                    <input
+                      id="res-name"
+                      type="text"
+                      autoComplete="name"
+                      value={contact.guestName}
+                      onChange={(e) => updateContact('guestName', e.target.value)}
+                      aria-invalid={Boolean(errors.guestName)}
+                      aria-describedby={describedBy('guestName')}
+                      className="field"
+                    />
+                    <ErrorText id="err-guestName" message={errors.guestName} />
+                  </div>
+                  <div>
+                    <label htmlFor="res-email" className={labelClass}>
+                      Email
+                    </label>
+                    <input
+                      id="res-email"
+                      type="email"
+                      inputMode="email"
+                      autoComplete="email"
+                      value={contact.guestEmail}
+                      onChange={(e) => updateContact('guestEmail', e.target.value)}
+                      aria-invalid={Boolean(errors.guestEmail)}
+                      aria-describedby={errors.guestEmail ? 'err-guestEmail' : 'email-hint'}
+                      className="field"
+                    />
+                    {errors.guestEmail ? (
+                      <ErrorText id="err-guestEmail" message={errors.guestEmail} />
+                    ) : (
+                      <p id="email-hint" className="mt-1.5 text-sm text-teak/65">
+                        We’ll send your confirmation here.
+                      </p>
                     )}
-                  </select>
-                  {errors.guests && (
-                    <p className="mt-1.5 text-xs text-red-700">{errors.guests}</p>
-                  )}
+                  </div>
+                  <div>
+                    <label htmlFor="res-phone" className={labelClass}>
+                      Phone {optional}
+                    </label>
+                    <input
+                      id="res-phone"
+                      type="tel"
+                      autoComplete="tel"
+                      value={contact.guestPhone}
+                      onChange={(e) => updateContact('guestPhone', e.target.value)}
+                      className="field"
+                    />
+                  </div>
                 </div>
-              </div>
 
-              {/* Guest Details */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label
-                    htmlFor="res-name"
-                    className="block text-[11px] uppercase tracking-[0.2em] text-[#101512]/70 mb-2"
-                  >
-                    Full Name
+                <div className="mt-6">
+                  <p id="res-trips-label" className="font-medium">
+                    Add a local trip {optional}
+                  </p>
+                  <div className="mt-2.5 flex flex-wrap gap-2" role="group" aria-labelledby="res-trips-label">
+                    {EXPERIENCES.map((exp) => {
+                      const added = draft.experienceIds.includes(exp.id);
+                      return (
+                        <button
+                          key={exp.id}
+                          type="button"
+                          aria-pressed={added}
+                          onClick={() => toggleExperience(exp.id)}
+                          className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-[0.95rem] transition-colors ${
+                            added
+                              ? 'bg-jade text-paper border-jade'
+                              : 'border-teak/20 hover:border-jade'
+                          }`}
+                        >
+                          {added ? (
+                            <Check className="w-4 h-4" aria-hidden="true" />
+                          ) : (
+                            <Plus className="w-4 h-4" aria-hidden="true" />
+                          )}
+                          {exp.title}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="mt-6">
+                  <label htmlFor="res-requests" className={labelClass}>
+                    Anything we should know? {optional}
                   </label>
-                  <input
-                    id="res-name"
-                    type="text"
-                    placeholder="Sophea Chan"
-                    value={form.guestName}
-                    onChange={(e) => updateField('guestName', e.target.value)}
-                    className="w-full bg-[#FAF8F4] border border-[#101512]/16 px-3.5 py-2.5 text-sm text-[#101512] placeholder:text-[#101512]/35 focus:outline-none focus:border-[#142D26]"
+                  <textarea
+                    id="res-requests"
+                    rows={3}
+                    placeholder="Arrival time, airport pickup, dietary needs…"
+                    value={contact.specialRequests}
+                    onChange={(e) => updateContact('specialRequests', e.target.value)}
+                    className="field resize-y"
                   />
-                  {errors.guestName && (
-                    <p className="mt-1.5 text-xs text-red-700">{errors.guestName}</p>
-                  )}
                 </div>
-
-                <div>
-                  <label
-                    htmlFor="res-email"
-                    className="block text-[11px] uppercase tracking-[0.2em] text-[#101512]/70 mb-2"
-                  >
-                    Email Address
-                  </label>
-                  <input
-                    id="res-email"
-                    type="email"
-                    placeholder="guest@example.com"
-                    value={form.guestEmail}
-                    onChange={(e) => updateField('guestEmail', e.target.value)}
-                    className="w-full bg-[#FAF8F4] border border-[#101512]/16 px-3.5 py-2.5 text-sm text-[#101512] placeholder:text-[#101512]/35 focus:outline-none focus:border-[#142D26]"
-                  />
-                  {errors.guestEmail && (
-                    <p className="mt-1.5 text-xs text-red-700">{errors.guestEmail}</p>
-                  )}
-                </div>
-              </div>
-
-              <div>
-                <label
-                  htmlFor="res-requests"
-                  className="block text-[11px] uppercase tracking-[0.2em] text-[#101512]/70 mb-2"
-                >
-                  Private Notes & Experiences (Optional)
-                </label>
-                <textarea
-                  id="res-requests"
-                  rows={3}
-                  placeholder="Arrival timing, Bamboo Train sunrise ride, dietary notes..."
-                  value={form.specialRequests || ''}
-                  onChange={(e) => updateField('specialRequests', e.target.value)}
-                  className="w-full bg-[#FAF8F4] border border-[#101512]/16 px-3.5 py-2.5 text-sm text-[#101512] placeholder:text-[#101512]/35 focus:outline-none focus:border-[#142D26]"
-                />
-              </div>
-
-              <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <p className="text-xs text-[#101512]/55">
-                  Interactive booking demonstration — no payment required.
-                </p>
-                <button
-                  type="submit"
-                  className="inline-flex items-center justify-center gap-2.5 bg-[#142D26] text-[#FAF8F4] px-8 py-4 text-[11px] uppercase tracking-[0.22em] font-medium hover:bg-[#101512] transition-colors"
-                >
-                  <span>Request Reservation</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
+              </Step>
             </form>
 
-            {/* Right Live Tariff Summary Folio */}
-            <aside className="lg:col-span-5 bg-[#F4F0E8] border border-[#101512]/10 overflow-hidden">
-              <div className="aspect-[16/9] w-full overflow-hidden bg-[#E5DDD0]">
-                <img
-                  src={selectedRoom.image}
-                  alt={selectedRoom.name}
-                  className="w-full h-full object-cover"
-                  loading="lazy"
-                  referrerPolicy="no-referrer"
-                />
-              </div>
-
-              <div className="p-6 sm:p-8">
-                <p className="font-mono-tabular text-[11px] uppercase tracking-[0.22em] text-[#B69A69] mb-1">
-                  Stay Summary · {selectedRoom.number}
-                </p>
-                <h3 className="font-serif-editorial text-2xl sm:text-3xl text-[#101512]">
-                  {selectedRoom.name}
-                </h3>
-                <p className="text-xs text-[#101512]/60 mt-1">
-                  {selectedRoom.sizeSqm} m² · {selectedRoom.view}
-                </p>
-
-                <div className="mt-6 pt-5 border-t border-[#101512]/12 space-y-2.5 text-sm">
-                  <div className="flex items-center justify-between text-[#101512]/75">
-                    <span>
-                      ${estimate.nightlyRate} × {estimate.nights}{' '}
-                      {estimate.nights === 1 ? 'night' : 'nights'}
-                    </span>
-                    <span className="font-mono-tabular">${estimate.roomSubtotal}</span>
-                  </div>
-                  <div className="flex items-center justify-between text-[#101512]/75">
-                    <span>Heritage Conservation & Service (10%)</span>
-                    <span className="font-mono-tabular">
-                      ${estimate.serviceAndConservationFee}
-                    </span>
-                  </div>
-                  <div className="pt-3 mt-3 border-t border-[#101512]/12 flex items-baseline justify-between">
-                    <span className="text-xs uppercase tracking-[0.2em] font-medium text-[#101512]">
-                      Estimated Total
-                    </span>
-                    <span className="font-mono-tabular text-2xl font-medium text-[#142D26]">
-                      ${estimate.totalEstimate}
-                    </span>
+            {/* Summary + the one submit button */}
+            <aside
+              className="lg:col-span-5 lg:sticky lg:top-24 rounded-3xl bg-white border border-teak/10 overflow-hidden"
+              aria-labelledby="summary-heading"
+            >
+              <div className="p-5 sm:p-7">
+                <div className="flex items-center gap-4">
+                  {room && (
+                    <img
+                      src={room.image}
+                      alt=""
+                      className="w-16 h-16 rounded-xl object-cover shrink-0"
+                    />
+                  )}
+                  <div>
+                    <h3 id="summary-heading" className="text-2xl">
+                      Your stay
+                    </h3>
+                    <p className={room ? 'font-medium' : 'text-teak/70'}>
+                      {room ? room.name : 'No room chosen yet'}
+                    </p>
                   </div>
                 </div>
 
-                <div className="mt-6 pt-5 border-t border-[#101512]/12">
-                  <p className="text-[10px] uppercase tracking-[0.22em] text-[#B69A69] mb-3 font-medium">
-                    Included Privileges
+                <dl className="mt-5 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-[0.975rem]">
+                  <dt className="text-teak/70">Check-in</dt>
+                  <dd className="text-right">{formatStayDate(draft.checkIn) || 'Not set'}</dd>
+                  <dt className="text-teak/70">Check-out</dt>
+                  <dd className="text-right">{formatStayDate(draft.checkOut) || 'Not set'}</dd>
+                  <dt className="text-teak/70">Guests</dt>
+                  <dd className="text-right">{draft.guests}</dd>
+                  {chosenExperiences.length > 0 && (
+                    <>
+                      <dt className="text-teak/70">Trips</dt>
+                      <dd className="text-right">
+                        {chosenExperiences.map((e) => e.title).join(', ')}
+                      </dd>
+                    </>
+                  )}
+                </dl>
+
+                {room && nights > 0 ? (
+                  <div className="mt-5 pt-5 border-t border-teak/10 space-y-2 text-[0.975rem]">
+                    <div className="flex justify-between gap-4">
+                      <span className="text-teak/75">
+                        ${estimate.nightlyRate} × {nights} {nights === 1 ? 'night' : 'nights'}
+                      </span>
+                      <span className="tabular-nums">${estimate.roomSubtotal}</span>
+                    </div>
+                    <div className="flex justify-between gap-4">
+                      <span className="text-teak/75">Service charge (10%)</span>
+                      <span className="tabular-nums">${estimate.serviceAndConservationFee}</span>
+                    </div>
+                    <div className="flex justify-between items-baseline gap-4 pt-3 mt-1 border-t border-teak/10">
+                      <span className="font-medium">Total</span>
+                      <span className="text-3xl font-medium tabular-nums">${estimate.totalEstimate}</span>
+                    </div>
+                    <p className="text-sm text-teak/60 text-right">US dollars</p>
+                  </div>
+                ) : (
+                  <p className="mt-5 rounded-xl bg-celadon px-4 py-3 text-[0.95rem] text-teak/80">
+                    {room ? 'Pick your dates to see the total.' : 'Choose a room to see the total price.'}
                   </p>
-                  <ul className="space-y-2">
-                    {estimate.complimentaryPerks.map((perk) => (
-                      <li
-                        key={perk}
-                        className="flex items-start gap-2 text-xs text-[#101512]/72 leading-relaxed"
-                      >
-                        <Check className="w-3.5 h-3.5 text-[#142D26] shrink-0 mt-0.5" />
-                        <span>{perk}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                )}
+
+                {room && (
+                  <div className="mt-5">
+                    <p className="font-medium">Included free</p>
+                    <ul className="mt-2 space-y-1.5">
+                      {estimate.complimentaryPerks.map((perk) => (
+                        <li key={perk} className="flex items-start gap-2 text-[0.95rem] text-teak/80">
+                          <Check className="w-4 h-4 text-jade shrink-0 mt-1" aria-hidden="true" />
+                          {perk}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {errorCount > 0 && (
+                  <p role="alert" className="mt-6 flex items-start gap-2 rounded-xl bg-alert/8 px-4 py-3 text-[0.95rem] text-alert">
+                    <AlertCircle className="w-4 h-4 mt-1 shrink-0" aria-hidden="true" />
+                    {errorCount === 1
+                      ? 'One thing needs fixing above.'
+                      : `${errorCount} things need fixing above.`}
+                  </p>
+                )}
+
+                <button type="submit" form="booking-form" className="btn-primary w-full mt-6 py-4 text-base">
+                  Request booking
+                </button>
+                <p className="mt-3 text-sm text-center text-teak/65">
+                  Nothing is charged now. We’ll email you to confirm.
+                </p>
               </div>
             </aside>
           </div>
         )}
       </div>
     </section>
+  );
+};
+
+const Confirmation: React.FC<{
+  confirmation: ConfirmedReservation;
+  onEdit: () => void;
+  onNew: () => void;
+}> = ({ confirmation, onEdit, onNew }) => {
+  const { input, estimate, referenceCode } = confirmation;
+  const firstName = input.guestName.trim().split(/\s+/)[0];
+  const trips = EXPERIENCES.filter((e) => input.experienceIds?.includes(e.id));
+
+  return (
+    <div className="max-w-3xl rounded-3xl bg-white border border-teak/10 p-6 sm:p-10">
+      <CheckCircle2 className="w-12 h-12 text-jade" aria-hidden="true" />
+      <h3 id="confirmation-heading" tabIndex={-1} className="mt-4 text-3xl sm:text-4xl focus:outline-none">
+        Booking requested
+      </h3>
+      <p className="mt-3 text-[1.0625rem] text-teak/80 max-w-[60ch]">
+        Thank you, {firstName}. We’ve got your request for the {estimate.room.name} and will email{' '}
+        <span className="font-medium text-teak">{input.guestEmail}</span> to confirm.
+      </p>
+
+      <p className="mt-6 inline-flex flex-wrap items-baseline gap-x-3 rounded-xl bg-celadon px-4 py-3">
+        <span className="text-teak/75">Your reference</span>
+        <span className="text-xl font-semibold tracking-wide tabular-nums">{referenceCode}</span>
+      </p>
+
+      <dl className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-5">
+        <div>
+          <dt className="text-sm text-teak/65">Room</dt>
+          <dd className="mt-0.5 font-medium">{estimate.room.name}</dd>
+        </div>
+        <div>
+          <dt className="text-sm text-teak/65">Guests</dt>
+          <dd className="mt-0.5 font-medium">{input.guests}</dd>
+        </div>
+        <div>
+          <dt className="text-sm text-teak/65">Dates</dt>
+          <dd className="mt-0.5 font-medium">
+            {formatStayDate(input.checkIn)} to {formatStayDate(input.checkOut)}
+            <span className="block font-normal text-teak/70">
+              {estimate.nights} {estimate.nights === 1 ? 'night' : 'nights'}
+            </span>
+          </dd>
+        </div>
+        <div>
+          <dt className="text-sm text-teak/65">Total</dt>
+          <dd className="mt-0.5 font-medium tabular-nums">
+            ${estimate.totalEstimate}
+            <span className="block font-normal text-teak/70">Including 10% service charge</span>
+          </dd>
+        </div>
+        {trips.length > 0 && (
+          <div className="sm:col-span-2">
+            <dt className="text-sm text-teak/65">Trips to arrange</dt>
+            <dd className="mt-0.5 font-medium">{trips.map((t) => t.title).join(', ')}</dd>
+          </div>
+        )}
+      </dl>
+
+      <div className="mt-8 pt-6 border-t border-teak/10">
+        <h4 className="font-medium">What happens next</h4>
+        <ol className="mt-3 space-y-2 list-decimal pl-5 text-teak/80 marker:text-jade">
+          <li>We check your dates and email you to confirm the booking.</li>
+          <li>Reply to that email with any questions. We can also arrange your airport transfer.</li>
+          <li>Nothing is charged today.</li>
+        </ol>
+      </div>
+
+      <p className="mt-6 text-sm text-teak/60">
+        This is a demo website, so no real booking has been sent.
+      </p>
+
+      <div className="mt-8 flex flex-col-reverse sm:flex-row gap-3">
+        <button type="button" onClick={onEdit} className="btn-secondary">
+          Edit request
+        </button>
+        <button type="button" onClick={onNew} className="btn-primary">
+          Start a new booking
+        </button>
+      </div>
+    </div>
   );
 };

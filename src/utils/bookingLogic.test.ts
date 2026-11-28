@@ -6,6 +6,10 @@ import {
   validateReservationInput,
   generateConfirmationCode,
   getHotelLocation3D,
+  addDaysIso,
+  formatStayDate,
+  toIsoDate,
+  MAX_GUESTS_PER_ROOM,
 } from './bookingLogic';
 
 test('calculateStayNights computes accurate nights between valid dates', () => {
@@ -38,7 +42,7 @@ test('calculateReservationEstimate computes room rates, fees, and multi-night pe
   assert.equal(villaEstimate.roomSubtotal, 660);
   assert.equal(villaEstimate.totalEstimate, 726);
   assert.equal(
-    villaEstimate.complimentaryPerks.some((p) => p.includes('Spa Ritual')),
+    villaEstimate.complimentaryPerks.some((p) => p.includes('spa treatment')),
     true
   );
 
@@ -78,6 +82,35 @@ test('validateReservationInput enforces dates, guest capacity, name, and email',
   assert.ok(invalidResult.errors.guestEmail);
 });
 
+test('validateReservationInput rejects past check-in dates only when today is provided', () => {
+  const input = {
+    checkIn: '2026-01-05',
+    checkOut: '2026-01-08',
+    guests: 2,
+    roomId: 'deluxe-garden-room',
+    guestName: 'Sophea Chan',
+    guestEmail: 'sophea.chan@example.com',
+  };
+  assert.equal(validateReservationInput(input).valid, true);
+  const withToday = validateReservationInput(input, { today: '2026-02-01' });
+  assert.equal(withToday.valid, false);
+  assert.ok(withToday.errors.checkIn);
+  assert.equal(validateReservationInput(input, { today: '2026-01-05' }).valid, true);
+
+  const noRoom = validateReservationInput({ ...input, roomId: '' });
+  assert.ok(noRoom.errors.roomId);
+});
+
+test('date helpers add days, format dates and build local ISO strings', () => {
+  assert.equal(addDaysIso('2026-12-30', 3), '2027-01-02');
+  assert.equal(addDaysIso('2028-02-28', 1), '2028-02-29');
+  assert.equal(addDaysIso('', 1), '');
+  assert.equal(formatStayDate('2026-12-12'), 'Sat 12 Dec 2026');
+  assert.equal(formatStayDate('not-a-date'), '');
+  assert.equal(toIsoDate(new Date(2026, 0, 9)), '2026-01-09');
+  assert.equal(MAX_GUESTS_PER_ROOM, 4);
+});
+
 test('generateConfirmationCode and getHotelLocation3D return deterministic results', () => {
   const code = generateConfirmationCode({
     checkIn: '2026-12-15',
@@ -91,7 +124,7 @@ test('generateConfirmationCode and getHotelLocation3D return deterministic resul
 
   const poolLoc = getHotelLocation3D('03');
   assert.ok(poolLoc);
-  assert.equal(poolLoc.title, 'Swimming Pool');
+  assert.equal(poolLoc.title, 'Swimming pool');
 
   const lobbyLoc = getHotelLocation3D('main-lobby');
   assert.ok(lobbyLoc);

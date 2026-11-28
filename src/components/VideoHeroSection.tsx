@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowDown, ArrowUpRight } from 'lucide-react';
-import { BRAND_INFO, HERO_VIDEO } from '../data/hotelData';
+import { ArrowDown } from 'lucide-react';
+import { ACCOMMODATIONS, HERO_VIDEO } from '../data/hotelData';
+import { QuickBookBar } from './QuickBookBar';
 import {
   computeHeroOverlayState,
   computeVideoTimeFromProgress,
@@ -118,7 +119,7 @@ export const VideoHeroSection: React.FC = () => {
           trigger: section,
           pin: pinEl,
           start: 'top top',
-          end: () => (window.innerWidth >= 768 ? '+=2800' : '+=1700'),
+          end: () => (window.innerWidth >= 768 ? '+=1500' : '+=900'),
           scrub: 0.35,
           anticipatePin: 1,
           invalidateOnRefresh: true,
@@ -157,17 +158,18 @@ export const VideoHeroSection: React.FC = () => {
   }, []);
 
   const progressPct = Math.round(progress * 100);
+  const lowestPrice = Math.min(...ACCOMMODATIONS.map((r) => r.pricePerNight));
 
   return (
     <section
       id="hero-section"
       ref={sectionRef}
-      className="relative w-full bg-[#E8E1D5]"
-      aria-label="Sovanora Heritage Hotel Cinematic Arrival"
+      className="relative w-full bg-night"
+      aria-label="Welcome to Sovanora"
     >
       <div
         ref={pinRef}
-        className="relative h-screen w-full overflow-hidden bg-[#1D241F]"
+        className="relative h-[100svh] min-h-[640px] w-full overflow-hidden bg-night"
       >
         {/* Immediate First-Frame Poster Layer — guarantees zero blank frame while video initializes */}
         <img
@@ -194,107 +196,72 @@ export const VideoHeroSection: React.FC = () => {
           <source src={HERO_VIDEO.masterSrc} type="video/mp4" />
         </video>
 
-        {/* Subtle Architectural Edge Vignette — keeps center hotel architecture completely clear */}
+        {/* Vignette: light at the top for the nav, deeper at the bottom for the text and booking bar */}
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
             background:
-              'linear-gradient(180deg, rgba(16,21,18,0.42) 0%, rgba(16,21,18,0.06) 34%, rgba(16,21,18,0.12) 68%, rgba(16,21,18,0.62) 100%)',
+              'linear-gradient(180deg, rgba(12,22,18,0.45) 0%, rgba(12,22,18,0.05) 28%, rgba(12,22,18,0.15) 55%, rgba(12,22,18,0.78) 100%)',
           }}
         />
 
-        {/* Opening Editorial Composition (Fades out smoothly as visitor scrolls into the architecture) */}
+        {/* Opening: headline + booking bar. Fades out as the visitor scrolls into the film. */}
         <div
-          className="absolute inset-0 z-10 flex flex-col justify-end px-6 md:px-12 pb-14 md:pb-16 transition-opacity duration-150"
+          className="absolute inset-0 z-10 flex flex-col justify-end px-5 md:px-12 pb-12 md:pb-14"
           style={{
             opacity: overlay.openingOpacity,
             pointerEvents: overlay.openingOpacity > 0.15 ? 'auto' : 'none',
           }}
         >
-          <div className="max-w-[1400px] w-full mx-auto flex flex-col lg:flex-row lg:items-end justify-between gap-8">
-            <div className="max-w-2xl">
-              <p className="text-[11px] uppercase tracking-[0.28em] text-[#F4F0E8]/90 mb-4 font-medium">
-                {BRAND_INFO.shortName} · Battambang, Cambodia
-              </p>
-
-              <h1 className="font-serif-editorial text-4xl sm:text-6xl lg:text-[4.5rem] leading-[1.02] text-[#FAF8F4] font-normal tracking-[-0.015em] text-balance drop-shadow-[0_2px_24px_rgba(16,21,18,0.35)]">
-                Escape the Ordinary.
-                <br />
-                Discover Sovanora.
-              </h1>
-
-              <p className="mt-5 text-sm sm:text-base md:text-lg text-[#F4F0E8]/90 font-light max-w-lg leading-relaxed">
-                A private sanctuary where Cambodian heritage meets contemporary luxury.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-3.5 lg:pb-1">
-              <a
-                href="#explore-3d"
-                className="group inline-flex items-center gap-2.5 bg-[#FAF8F4] text-[#101512] px-7 py-3.5 text-[11px] uppercase tracking-[0.22em] font-medium hover:bg-[#B69A69] hover:text-white transition-colors duration-300"
-              >
-                <span>Explore the Hotel</span>
-                <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              </a>
-
-              <a
-                href="#reservation"
-                className="inline-flex items-center gap-2.5 border border-[#FAF8F4]/70 bg-[#101512]/25 text-[#FAF8F4] px-7 py-3.5 text-[11px] uppercase tracking-[0.22em] font-medium hover:bg-[#FAF8F4] hover:text-[#101512] transition-colors duration-300"
-              >
-                Reserve Your Stay
-              </a>
+          <div className="max-w-[1280px] w-full mx-auto">
+            <h1 className="text-[2.5rem] leading-[1.08] sm:text-6xl lg:text-[4.5rem] text-paper max-w-3xl drop-shadow-[0_2px_20px_rgba(10,20,16,0.35)]">
+              A quiet Khmer garden hotel in Battambang
+            </h1>
+            <p className="mt-4 text-base sm:text-lg text-paper/90 max-w-xl">
+              24 rooms and villas around a pool and lotus ponds. Breakfast included, from $
+              {lowestPrice} a night.
+            </p>
+            <div className="mt-7 md:mt-9">
+              <QuickBookBar />
             </div>
           </div>
         </div>
 
-        {/* Mid-Scroll Whisper Overlay — Minimal & non-obstructive */}
+        {/* Middle of the film: a short caption */}
         <div
-          className="absolute bottom-14 left-6 md:left-12 z-10 max-w-md pointer-events-none transition-opacity duration-200"
+          className="absolute bottom-16 inset-x-0 px-5 md:px-12 z-10 pointer-events-none"
           style={{ opacity: overlay.midCaptionOpacity }}
           aria-hidden={overlay.midCaptionOpacity < 0.1}
         >
-          <p className="font-mono-tabular text-[11px] uppercase tracking-[0.26em] text-[#D8CCB7] mb-2">
-            01 · Architectural Symmetry
-          </p>
-          <p className="font-serif-editorial text-2xl md:text-3xl text-[#FAF8F4] leading-snug drop-shadow-[0_2px_16px_rgba(16,21,18,0.45)]">
-            Limewashed colonnades, carved teakwood, and quiet water shaped for stillness.
+          <p className="max-w-[1280px] mx-auto font-display text-2xl md:text-3xl text-paper leading-snug drop-shadow-[0_2px_16px_rgba(10,20,16,0.5)]">
+            <span className="block max-w-md">Limewashed walls, carved teak and still water.</span>
           </p>
         </div>
 
-        {/* Closing Scroll Overlay — Gentle bridge to the 3D Estate below */}
+        {/* End of the film: the brand line */}
         <div
-          className="absolute bottom-14 left-6 md:left-12 right-6 md:right-12 z-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4 pointer-events-none transition-opacity duration-200"
+          className="absolute bottom-16 inset-x-0 px-5 md:px-12 z-10 pointer-events-none"
           style={{ opacity: overlay.closingCaptionOpacity }}
           aria-hidden={overlay.closingCaptionOpacity < 0.1}
         >
-          <div>
-            <p className="font-mono-tabular text-[11px] uppercase tracking-[0.26em] text-[#D8CCB7] mb-2">
-              02 · The Sanctuary Awaits
-            </p>
-            <p className="font-serif-editorial text-2xl md:text-4xl text-[#FAF8F4] leading-tight drop-shadow-[0_2px_16px_rgba(16,21,18,0.45)]">
-              {BRAND_INFO.tagline}
-            </p>
-          </div>
-          <p className="text-[11px] uppercase tracking-[0.24em] text-[#FAF8F4]/85">
-            Continue to Sanctuary Grounds
+          <p className="max-w-[1280px] mx-auto font-display text-3xl md:text-5xl text-paper leading-tight drop-shadow-[0_2px_16px_rgba(10,20,16,0.5)]">
+            Discover the beauty of stillness.
           </p>
         </div>
 
-        {/* Subtle Bottom Scroll Cue & Hairline Film Progress */}
+        {/* Scroll cue + film progress */}
         <div className="absolute bottom-0 inset-x-0 z-20 pointer-events-none">
-          <div className="max-w-[1400px] mx-auto px-6 md:px-12 pb-4 flex items-center justify-between text-[10px] uppercase tracking-[0.24em] text-[#FAF8F4]/75">
-            <div className="flex items-center gap-2.5">
-              <ArrowDown className="w-3 h-3 text-[#D8CCB7]" />
-              <span>Scroll to glide through Sovanora</span>
-            </div>
-            <span className="font-mono-tabular text-[#FAF8F4]/85">
-              {String(progressPct).padStart(2, '0')}%
-            </span>
+          <div
+            className="max-w-[1280px] mx-auto px-5 md:px-12 pb-3 flex items-center gap-2 text-sm text-paper/80 transition-opacity"
+            style={{ opacity: progress > 0.02 ? 0 : 1 }}
+          >
+            <ArrowDown className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Scroll to explore</span>
           </div>
-          <div className="h-[2px] w-full bg-[#FAF8F4]/18">
+          <div className="h-[3px] w-full bg-paper/15">
             <div
-              className="h-full bg-[#D8CCB7] transition-[width] duration-75"
-              style={{ width: `${Math.max(2, progressPct)}%` }}
+              className="h-full bg-silk transition-[width] duration-75"
+              style={{ width: `${progressPct}%` }}
             />
           </div>
         </div>

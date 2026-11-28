@@ -9,6 +9,8 @@ export interface ReservationInput {
   guestEmail: string;
   guestPhone?: string;
   specialRequests?: string;
+  /** Optional local experiences the guest would like the concierge to arrange */
+  experienceIds?: string[];
 }
 
 export interface PriceEstimate {
@@ -31,6 +33,37 @@ export interface ConfirmedReservation {
   createdAtIso: string;
   input: ReservationInput;
   estimate: PriceEstimate;
+}
+
+/** Largest party any single room can host. */
+export const MAX_GUESTS_PER_ROOM = Math.max(...ACCOMMODATIONS.map((r) => r.maxGuests));
+
+/** Formats a Date as a local YYYY-MM-DD string (avoids UTC off-by-one from toISOString). */
+export function toIsoDate(date: Date): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+/** Adds whole days to a YYYY-MM-DD string. Returns '' for invalid input. */
+export function addDaysIso(iso: string, days: number): string {
+  const date = new Date(`${iso}T00:00:00Z`);
+  if (!iso || Number.isNaN(date.getTime())) return '';
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** Human-friendly date, e.g. "Sat 12 Dec 2026". Returns '' for invalid input. */
+export function formatStayDate(iso: string): string {
+  const date = new Date(`${iso}T00:00:00Z`);
+  if (!iso || Number.isNaN(date.getTime())) return '';
+  const weekday = WEEKDAYS[date.getUTCDay()];
+  const month = MONTHS[date.getUTCMonth()];
+  return `${weekday} ${date.getUTCDate()} ${month} ${date.getUTCFullYear()}`;
 }
 
 /**
@@ -67,15 +100,15 @@ export function calculateReservationEstimate(
   const totalEstimate = roomSubtotal + serviceAndConservationFee;
 
   const complimentaryPerks: string[] = [
-    'Daily à la carte Khmer & Artisanal Breakfast at Lotus & Ember',
-    'Welcome lemongrass infusion & cold silk towel ceremony',
+    'Breakfast every morning at Lotus & Ember',
+    'Welcome drink and cold towel when you arrive',
   ];
 
   if (nights >= 3) {
-    complimentaryPerks.push('Complimentary 60-minute Khmer Herbal Compress Spa Ritual');
+    complimentaryPerks.push('A free 60-minute Khmer herbal spa treatment (stays of 3+ nights)');
   }
   if (nights >= 5 || room.id === 'royal-riverside-suite') {
-    complimentaryPerks.push('Private Historian-Guided Sunrise Bamboo Train Expedition');
+    complimentaryPerks.push('A free private sunrise bamboo train trip');
   }
 
   return {
@@ -91,39 +124,45 @@ export function calculateReservationEstimate(
 
 /**
  * Validates reservation inputs without silently substituting fallback values when invalid.
+ * Pass `options.today` (YYYY-MM-DD) to also reject check-in dates in the past.
  */
-export function validateReservationInput(input: ReservationInput): ValidationResult {
+export function validateReservationInput(
+  input: ReservationInput,
+  options: { today?: string } = {}
+): ValidationResult {
   const errors: Partial<Record<keyof ReservationInput, string>> = {};
 
   if (!input.checkIn || !input.checkIn.trim()) {
-    errors.checkIn = 'Please select a check-in date.';
+    errors.checkIn = 'Choose a check-in date.';
+  } else if (options.today && input.checkIn < options.today) {
+    errors.checkIn = 'Check-in can’t be in the past. Choose today or a later date.';
   }
   if (!input.checkOut || !input.checkOut.trim()) {
-    errors.checkOut = 'Please select a check-out date.';
+    errors.checkOut = 'Choose a check-out date.';
   }
   if (input.checkIn && input.checkOut) {
     const nights = calculateStayNights(input.checkIn, input.checkOut);
     if (nights <= 0) {
-      errors.checkOut = 'Check-out date must be at least one night after check-in.';
+      errors.checkOut = 'Check-out must be at least one night after check-in.';
     } else if (nights > 30) {
-      errors.checkOut = 'For stays longer than 30 nights, please contact our residence concierge.';
+      errors.checkOut = 'For stays longer than 30 nights, please email or call us.';
     }
   }
 
   const room = ACCOMMODATIONS.find((r) => r.id === input.roomId);
   if (!room) {
-    errors.roomId = 'Please select a valid accommodation.';
+    errors.roomId = 'Choose a room.';
   } else if (input.guests < 1 || input.guests > room.maxGuests) {
-    errors.guests = `${room.name} accommodates between 1 and ${room.maxGuests} guests.`;
+    errors.guests = `The ${room.name} sleeps up to ${room.maxGuests}. Choose fewer guests or a bigger room.`;
   }
 
   if (!input.guestName || input.guestName.trim().length < 2) {
-    errors.guestName = 'Please enter your full name (at least 2 characters).';
+    errors.guestName = 'Enter your full name.';
   }
 
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   if (!input.guestEmail || !emailRegex.test(input.guestEmail.trim())) {
-    errors.guestEmail = 'Please enter a valid email address for your confirmation.';
+    errors.guestEmail = 'Enter a valid email address, like name@example.com.';
   }
 
   return {

@@ -1,223 +1,171 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { GALLERY_ITEMS, GalleryItem } from '../data/hotelData';
 
-const CATEGORIES: Array<'All' | GalleryItem['category']> = [
-  'All',
-  'Architecture',
-  'Interiors',
-  'Gardens & Pool',
-  'Dining',
-  'Battambang',
-];
+type Filter = 'All' | GalleryItem['category'];
+
+const FILTERS: Filter[] = ['All', 'Rooms', 'Architecture', 'Gardens & pool', 'Dining', 'Battambang'];
 
 export const GallerySection: React.FC = () => {
-  const [activeCategory, setActiveCategory] = useState<'All' | GalleryItem['category']>('All');
+  const [filter, setFilter] = useState<Filter>('All');
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const closeRef = useRef<HTMLButtonElement | null>(null);
 
-  const filteredItems = useMemo(() => {
-    if (activeCategory === 'All') return GALLERY_ITEMS;
-    return GALLERY_ITEMS.filter((item) => item.category === activeCategory);
-  }, [activeCategory]);
+  const items = useMemo(
+    () => (filter === 'All' ? GALLERY_ITEMS : GALLERY_ITEMS.filter((i) => i.category === filter)),
+    [filter]
+  );
+  const current = lightboxIndex !== null ? items[lightboxIndex] ?? null : null;
+  const isOpen = lightboxIndex !== null;
 
-  const activeLightboxItem =
-    lightboxIndex !== null ? filteredItems[lightboxIndex] ?? null : null;
+  const showNext = () =>
+    setLightboxIndex((prev) => (prev === null ? null : (prev + 1) % items.length));
+  const showPrev = () =>
+    setLightboxIndex((prev) => (prev === null ? null : (prev - 1 + items.length) % items.length));
 
   useEffect(() => {
-    if (lightboxIndex === null) return;
+    if (!isOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setLightboxIndex(null);
-      } else if (e.key === 'ArrowRight') {
-        setLightboxIndex((prev) =>
-          prev === null ? null : (prev + 1) % filteredItems.length
-        );
-      } else if (e.key === 'ArrowLeft') {
-        setLightboxIndex((prev) =>
-          prev === null
-            ? null
-            : (prev - 1 + filteredItems.length) % filteredItems.length
-        );
-      }
+      if (e.key === 'Escape') setLightboxIndex(null);
+      else if (e.key === 'ArrowRight') showNext();
+      else if (e.key === 'ArrowLeft') showPrev();
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [lightboxIndex, filteredItems.length]);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [isOpen, items.length]);
 
-  const handleCategorySelect = (cat: 'All' | GalleryItem['category']) => {
-    setActiveCategory(cat);
-    setLightboxIndex(null);
-  };
+  useEffect(() => {
+    if (lightboxIndex !== null) closeRef.current?.focus();
+  }, [lightboxIndex]);
 
   return (
-    <section
-      id="gallery"
-      className="relative bg-[#F4F0E8] text-[#101512] py-24 md:py-36 border-b border-[#101512]/8"
-      aria-labelledby="gallery-heading"
-    >
-      <div className="max-w-[1400px] mx-auto px-6 md:px-12">
-        {/* Header & Category Tabs */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-14">
-          <div>
-            <p className="font-mono-tabular text-[11px] uppercase tracking-[0.26em] text-[#B69A69] mb-4">
-              08 · Photographic Archive
-            </p>
-            <h2
-              id="gallery-heading"
-              className="font-serif-editorial text-4xl sm:text-5xl lg:text-6xl font-normal tracking-[-0.015em] text-[#101512] leading-[1.05]"
-            >
-              Light, Water & Stillness.
-            </h2>
-          </div>
+    <section id="gallery" className="bg-celadon py-20 md:py-28" aria-labelledby="gallery-heading">
+      <div className="max-w-[1280px] mx-auto px-5 md:px-12">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
+          <h2 id="gallery-heading" className="text-4xl sm:text-5xl leading-[1.1]">
+            Photos
+          </h2>
 
-          <div
-            className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-[#101512]/12 pb-3"
-            role="tablist"
-            aria-label="Filter gallery by category"
-          >
-            {CATEGORIES.map((category) => {
-              const isSelected = activeCategory === category;
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Filter photos">
+            {FILTERS.map((f) => {
+              const selected = f === filter;
               return (
                 <button
-                  key={category}
+                  key={f}
                   type="button"
-                  role="tab"
-                  aria-selected={isSelected}
-                  onClick={() => handleCategorySelect(category)}
-                  className={`relative pb-1 text-[11px] uppercase tracking-[0.2em] transition-colors ${
-                    isSelected
-                      ? 'text-[#142D26] font-semibold after:content-[""] after:absolute after:left-0 after:-bottom-[13px] after:h-[2px] after:w-full after:bg-[#142D26]'
-                      : 'text-[#101512]/55 hover:text-[#101512]'
+                  aria-pressed={selected}
+                  onClick={() => {
+                    setFilter(f);
+                    setLightboxIndex(null);
+                  }}
+                  className={`rounded-full px-4 py-2 text-[0.95rem] transition-colors ${
+                    selected
+                      ? 'bg-jade text-paper'
+                      : 'bg-paper/70 text-teak hover:bg-paper'
                   }`}
                 >
-                  {category}
+                  {f}
                 </button>
               );
             })}
           </div>
         </div>
 
-        {/* Architectural Editorial Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
-          {filteredItems.map((item, idx) => {
-            // Rhythmic asymmetric spans when showing All
-            const colSpan =
-              activeCategory === 'All' && (idx === 0 || idx === 5)
-                ? 'md:col-span-8'
-                : activeCategory === 'All' && (idx === 1 || idx === 6)
-                ? 'md:col-span-4'
-                : 'md:col-span-4';
-
-            const aspectClass =
-              activeCategory === 'All' && (idx === 0 || idx === 5)
-                ? 'aspect-[16/9]'
-                : 'aspect-[4/3]';
-
+        <ul className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4">
+          {items.map((item, idx) => {
+            const featured = filter === 'All' && idx === 0;
             return (
-              <figure key={item.id} className={`${colSpan} group`}>
+              <li key={item.id} className={featured ? 'col-span-2 row-span-2' : ''}>
                 <button
                   type="button"
                   onClick={() => setLightboxIndex(idx)}
-                  className="block w-full text-left overflow-hidden bg-[#E5DDD0] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#142D26]"
-                  aria-label={`View ${item.title} in full screen`}
+                  className="group relative block w-full h-full overflow-hidden rounded-xl bg-celadon-deep"
+                  aria-label={`Open photo: ${item.title}`}
                 >
-                  <div className={`${aspectClass} w-full overflow-hidden`}>
-                    <img
-                      src={item.image}
-                      alt={`${item.title} — ${item.caption}`}
-                      className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-                      loading="lazy"
-                      referrerPolicy="no-referrer"
-                    />
-                  </div>
-                </button>
-                <figcaption className="mt-3 flex items-baseline justify-between gap-4">
-                  <span className="font-serif-editorial text-lg text-[#101512]">
+                  <img
+                    src={item.image}
+                    alt=""
+                    className={`w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] ${
+                      featured ? 'aspect-square md:aspect-auto' : 'aspect-square'
+                    }`}
+                    loading="lazy"
+                  />
+                  <span className="absolute inset-x-0 bottom-0 p-3 pt-10 text-left text-sm sm:text-[0.95rem] text-paper bg-gradient-to-t from-night/70 to-transparent">
                     {item.title}
                   </span>
-                  <span className="font-mono-tabular text-[10px] uppercase tracking-[0.2em] text-[#101512]/50 shrink-0">
-                    {item.category}
-                  </span>
-                </figcaption>
-              </figure>
+                </button>
+              </li>
             );
           })}
-        </div>
+        </ul>
       </div>
 
-      {/* Full-Screen Lightbox Viewer */}
-      {activeLightboxItem && lightboxIndex !== null && (
+      {current && lightboxIndex !== null && (
         <div
-          className="fixed inset-0 z-50 bg-[#101512]/94 flex flex-col justify-between p-4 sm:p-8"
+          className="fixed inset-0 z-[60] bg-night/95 flex flex-col p-4 sm:p-8"
           role="dialog"
           aria-modal="true"
-          aria-label="Gallery full-screen image viewer"
+          aria-label={`Photo ${lightboxIndex + 1} of ${items.length}: ${current.title}`}
           onClick={() => setLightboxIndex(null)}
         >
-          <div
-            className="flex items-center justify-between text-[#FAF8F4]"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <span className="font-mono-tabular text-xs uppercase tracking-[0.22em] text-[#D8CCB7]">
-              {String(lightboxIndex + 1).padStart(2, '0')} /{' '}
-              {String(filteredItems.length).padStart(2, '0')} · {activeLightboxItem.category}
+          <div className="flex items-center justify-between text-paper" onClick={(e) => e.stopPropagation()}>
+            <span className="text-[0.95rem] text-paper/80 tabular-nums">
+              {lightboxIndex + 1} of {items.length}
             </span>
             <button
+              ref={closeRef}
               type="button"
               onClick={() => setLightboxIndex(null)}
-              className="p-2.5 border border-[#FAF8F4]/25 text-[#FAF8F4] hover:bg-[#FAF8F4] hover:text-[#101512] transition-colors"
-              aria-label="Close lightbox viewer"
+              className="w-11 h-11 inline-flex items-center justify-center rounded-full bg-paper/10 hover:bg-paper/20"
+              aria-label="Close photo"
             >
-              <X className="w-4 h-4" />
+              <X className="w-5 h-5" />
             </button>
           </div>
 
-          <div
-            className="relative flex-1 flex items-center justify-center my-4 min-h-0"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              type="button"
-              onClick={() =>
-                setLightboxIndex(
-                  (lightboxIndex - 1 + filteredItems.length) % filteredItems.length
-                )
-              }
-              className="absolute left-0 sm:left-4 z-10 p-3 bg-[#101512]/70 border border-[#FAF8F4]/20 text-[#FAF8F4] hover:bg-[#FAF8F4] hover:text-[#101512] transition-colors"
-              aria-label="Previous image"
-            >
-              <ChevronLeft className="w-5 h-5" />
-            </button>
-
+          <div className="relative flex-1 min-h-0 flex items-center justify-center my-4">
             <img
-              src={activeLightboxItem.image}
-              alt={activeLightboxItem.title}
-              className="max-h-[75vh] max-w-[88vw] object-contain shadow-2xl"
-              referrerPolicy="no-referrer"
+              src={current.image}
+              alt={current.caption}
+              className="max-h-full max-w-full object-contain rounded-lg"
+              onClick={(e) => e.stopPropagation()}
             />
-
-            <button
-              type="button"
-              onClick={() =>
-                setLightboxIndex((lightboxIndex + 1) % filteredItems.length)
-              }
-              className="absolute right-0 sm:right-4 z-10 p-3 bg-[#101512]/70 border border-[#FAF8F4]/20 text-[#FAF8F4] hover:bg-[#FAF8F4] hover:text-[#101512] transition-colors"
-              aria-label="Next image"
-            >
-              <ChevronRight className="w-5 h-5" />
-            </button>
+            {items.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    showPrev();
+                  }}
+                  className="absolute left-0 sm:left-2 w-12 h-12 inline-flex items-center justify-center rounded-full bg-night/60 text-paper hover:bg-paper hover:text-teak"
+                  aria-label="Previous photo"
+                >
+                  <ChevronLeft className="w-6 h-6" />
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    showNext();
+                  }}
+                  className="absolute right-0 sm:right-2 w-12 h-12 inline-flex items-center justify-center rounded-full bg-night/60 text-paper hover:bg-paper hover:text-teak"
+                  aria-label="Next photo"
+                >
+                  <ChevronRight className="w-6 h-6" />
+                </button>
+              </>
+            )}
           </div>
 
-          <div
-            className="text-center max-w-xl mx-auto"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <h3 className="font-serif-editorial text-2xl text-[#FAF8F4]">
-              {activeLightboxItem.title}
-            </h3>
-            <p className="mt-1 text-xs sm:text-sm text-[#F4F0E8]/70">
-              {activeLightboxItem.caption}
-            </p>
+          <div className="text-center max-w-xl mx-auto" onClick={(e) => e.stopPropagation()}>
+            <p className="font-display text-2xl text-paper">{current.title}</p>
+            <p className="mt-1 text-paper/75">{current.caption}</p>
           </div>
         </div>
       )}

@@ -1,54 +1,49 @@
-import React, { useState } from 'react';
+import React from 'react';
+import { BookingProvider } from './context/BookingContext';
 import { Navbar } from './components/Navbar';
 import { VideoHeroSection } from './components/VideoHeroSection';
-import { EstateExplorerSection } from './components/EstateExplorerSection';
 import { StorySection } from './components/StorySection';
 import { StaySection } from './components/StaySection';
+import { EstateExplorerSection } from './components/EstateExplorerSection';
 import { ExperiencesSection } from './components/ExperiencesSection';
 import { DiningSection } from './components/DiningSection';
-import { HighlightsSection } from './components/HighlightsSection';
 import { GallerySection } from './components/GallerySection';
 import { ReservationSection } from './components/ReservationSection';
+import { MobileBookingBar } from './components/MobileBookingBar';
 import { Footer } from './components/Footer';
 
 export default function App() {
-  const [selectedRoomId, setSelectedRoomId] = useState<string | undefined>(undefined);
-
   return (
-    <div className="min-h-screen bg-[#F4F0E8] text-[#101512]">
-      <Navbar />
+    <BookingProvider>
+      <div className="min-h-screen bg-paper text-teak">
+        <a
+          href="#reservation"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[70] focus:rounded-full focus:bg-paper focus:px-4 focus:py-2 focus:shadow"
+        >
+          Skip to booking
+        </a>
+        <Navbar />
 
-      <main>
-        {/* 01 — Scroll-Controlled Cinematic Video Hero */}
-        <VideoHeroSection />
+        <main>
+          {/* Scroll-driven arrival film, with the dates/guests bar */}
+          <VideoHeroSection />
+          {/* What the hotel is, in a few lines */}
+          <StorySection />
+          {/* Rooms side by side, so they're easy to compare */}
+          <StaySection />
+          {/* Photo map of the grounds */}
+          <EstateExplorerSection />
+          {/* Local trips that can be added to a booking */}
+          <ExperiencesSection />
+          <DiningSection />
+          <GallerySection />
+          {/* Three-step booking form */}
+          <ReservationSection />
+        </main>
 
-        {/* 02 — Interactive Architectural Estate Explorer (Real Video-Captured Frames) */}
-        <EstateExplorerSection />
-
-        {/* 03 — Our Story */}
-        <StorySection />
-
-        {/* 04 — The Stay */}
-        <StaySection onSelectRoomForReservation={setSelectedRoomId} />
-
-        {/* 05 — Experiences */}
-        <ExperiencesSection />
-
-        {/* 06 — Dining: Lotus & Ember */}
-        <DiningSection />
-
-        {/* 07 — Hotel Highlights */}
-        <HighlightsSection />
-
-        {/* 08 — Photographic Gallery */}
-        <GallerySection />
-
-        {/* 09 — Reservation */}
-        <ReservationSection preselectedRoomId={selectedRoomId} />
-      </main>
-
-      {/* 10 — Minimal Footer */}
-      <Footer />
-    </div>
+        <Footer />
+        <MobileBookingBar />
+      </div>
+    </BookingProvider>
   );
 }

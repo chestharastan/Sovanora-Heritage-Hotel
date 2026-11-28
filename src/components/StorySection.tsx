@@ -1,139 +1,86 @@
 import React from 'react';
-import { motion } from 'motion/react';
+import { Coffee, Map, UtensilsCrossed, Waves } from 'lucide-react';
 import { IMAGES } from '../data/hotelData';
+
+const FACTS = [
+  {
+    icon: Coffee,
+    title: 'Breakfast included',
+    text: 'Served every morning at our restaurant, Lotus & Ember.',
+  },
+  {
+    icon: Waves,
+    title: '28-metre pool',
+    text: 'Right in the middle of the hotel. Villas have their own plunge pools too.',
+  },
+  {
+    icon: UtensilsCrossed,
+    title: 'Restaurant on site',
+    text: 'Khmer food cooked over a wood fire, open from breakfast to dinner.',
+  },
+  {
+    icon: Map,
+    title: 'Local trips',
+    text: 'Private tours of Battambang and the countryside, arranged by our team.',
+  },
+];
 
 export const StorySection: React.FC = () => {
   return (
     <section
       id="story"
-      className="relative bg-[#F4F0E8] text-[#101512] py-24 md:py-36 border-b border-[#101512]/8"
+      className="bg-paper py-20 md:py-28"
       aria-labelledby="story-heading"
     >
-      <div className="max-w-[1400px] mx-auto px-6 md:px-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-          {/* Left Editorial Column */}
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.25 }}
-            transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:col-span-5 lg:sticky lg:top-28"
-          >
-            <p className="font-mono-tabular text-[11px] uppercase tracking-[0.26em] text-[#B69A69] mb-4">
-              03 · Our Story
+      <div className="max-w-[1280px] mx-auto px-5 md:px-12 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+        <div className="lg:col-span-6">
+          <h2 id="story-heading" className="text-4xl sm:text-5xl leading-[1.1]">
+            Welcome to Sovanora
+          </h2>
+          <p lang="km" className="mt-2 text-xl text-silk-deep" title="“Welcome” in Khmer">
+            សូមស្វាគមន៍
+          </p>
+
+          <div className="mt-6 space-y-4 text-[1.0625rem] text-teak/80 max-w-[60ch]">
+            <p>
+              Sovanora is a small hotel on Lotus Garden Road in Battambang, Cambodia. It’s built in
+              the classic Khmer style, with limewashed walls, carved teak doors and deep tiled roofs
+              that keep the rooms cool.
             </p>
-
-            <h2
-              id="story-heading"
-              className="font-serif-editorial text-4xl sm:text-5xl lg:text-[3.75rem] leading-[1.04] font-normal tracking-[-0.015em] text-[#101512] text-balance"
-            >
-              Rooted in Heritage.
-              <br />
-              Designed for Tomorrow.
-            </h2>
-
-            <div className="mt-8 space-y-5 text-sm md:text-[15px] text-[#101512]/72 leading-[1.8]">
-              <p>
-                Set along quiet Lotus Garden Road in Battambang, Sovanora reimagines the poetic
-                restraint of classical Cambodian architecture for unhurried contemporary living.
-              </p>
-              <p>
-                Warm limewashed plaster, hand-finished espresso teak, and deep swept shingle eaves
-                temper the tropical sun while framing long, meditative sightlines across still
-                water and flowering frangipani groves.
-              </p>
-            </div>
-
-            <div className="mt-10 pt-8 border-t border-[#101512]/12 grid grid-cols-2 gap-8">
-              <div>
-                <p className="font-mono-tabular text-[11px] uppercase tracking-[0.2em] text-[#B69A69] mb-1.5">
-                  Architecture
-                </p>
-                <p className="font-serif-editorial text-xl text-[#101512]">
-                  Khmer Proportions
-                </p>
-                <p className="mt-1 text-xs text-[#101512]/60 leading-relaxed">
-                  Swept ceramic-shingle roofs, louvered timber doors, and cooling stone colonnades.
-                </p>
-              </div>
-              <div>
-                <p className="font-mono-tabular text-[11px] uppercase tracking-[0.2em] text-[#B69A69] mb-1.5">
-                  Philosophy
-                </p>
-                <p className="font-serif-editorial text-xl text-[#101512]">
-                  Quiet Stillness
-                </p>
-                <p className="mt-1 text-xs text-[#101512]/60 leading-relaxed">
-                  Just 24 private rooms and villas arranged around mirrored lotus water courts.
-                </p>
-              </div>
-            </div>
-          </motion.div>
-
-          {/* Right Architectural Photography Composition */}
-          <div className="lg:col-span-7 space-y-8">
-            <motion.figure
-              initial={{ opacity: 0, y: 28 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
-              className="group overflow-hidden bg-[#E5DDD0]"
-            >
-              <div className="aspect-[4/3] w-full overflow-hidden">
-                <img
-                  src={IMAGES.exterior}
-                  alt="Sovanora Heritage Hotel limewashed colonnade, teak glass doors, and basalt lotus fountain"
-                  className="w-full h-full object-cover transition-transform duration-1000 ease-out group-hover:scale-[1.03]"
-                  loading="lazy"
-                  referrerPolicy="no-referrer"
-                />
-              </div>
-              <figcaption className="px-1 pt-3 flex items-center justify-between text-[11px] uppercase tracking-[0.18em] text-[#101512]/55 bg-[#F4F0E8]">
-                <span>South Arrival Colonnade & Lotus Court</span>
-                <span className="font-mono-tabular">Battambang · Est. Sanctuary</span>
-              </figcaption>
-            </motion.figure>
-
-            <div className="grid grid-cols-1 sm:grid-cols-12 gap-6 items-center">
-              <motion.figure
-                initial={{ opacity: 0, y: 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.25 }}
-                transition={{ duration: 0.8, delay: 0.1 }}
-                className="sm:col-span-7 overflow-hidden bg-[#E5DDD0]"
-              >
-                <div className="aspect-[4/3] w-full overflow-hidden">
-                  <img
-                    src={IMAGES.khmerDetails}
-                    alt="Hand-carved teak Khmer screen, travertine stone, celadon ceramic vase with frangipani, and woven Cambodian silk"
-                    className="w-full h-full object-cover"
-                    loading="lazy"
-                    referrerPolicy="no-referrer"
-                  />
-                </div>
-              </motion.figure>
-
-              <motion.div
-                initial={{ opacity: 0, y: 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.25 }}
-                transition={{ duration: 0.8, delay: 0.18 }}
-                className="sm:col-span-5 sm:pl-4"
-              >
-                <p className="font-mono-tabular text-[11px] uppercase tracking-[0.22em] text-[#B69A69] mb-3">
-                  Materiality
-                </p>
-                <p className="font-serif-editorial text-2xl text-[#101512] leading-snug mb-3">
-                  “Every surface is chosen to soften with monsoon rain and morning light.”
-                </p>
-                <p className="text-xs text-[#101512]/62 leading-relaxed">
-                  Local Battambang sandstone, hand-thrown celadon vessels, and naturally dyed
-                  golden silk crafted by village artisans.
-                </p>
-              </motion.div>
-            </div>
+            <p>
+              There are just 24 rooms and villas, set around a pool and two lotus ponds. It’s a place
+              to slow down: swim, eat well, and see the countryside at your own pace.
+            </p>
           </div>
+
+          <ul className="mt-10 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-7">
+            {FACTS.map(({ icon: Icon, title, text }) => (
+              <li key={title} className="flex gap-4">
+                <span className="shrink-0 w-11 h-11 rounded-full bg-celadon text-jade inline-flex items-center justify-center">
+                  <Icon className="w-5 h-5" aria-hidden="true" />
+                </span>
+                <div>
+                  <p className="font-medium text-teak">{title}</p>
+                  <p className="mt-0.5 text-[0.95rem] text-teak/70">{text}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
         </div>
+
+        <figure className="lg:col-span-6">
+          <div className="aspect-[4/3] lg:aspect-[4/5] overflow-hidden rounded-2xl bg-celadon">
+            <img
+              src={IMAGES.exterior}
+              alt="The hotel’s limewashed colonnade with teak doors and a stone lotus fountain"
+              className="w-full h-full object-cover"
+              loading="lazy"
+            />
+          </div>
+          <figcaption className="mt-3 text-sm text-teak/65">
+            The south colonnade, next to the lotus ponds.
+          </figcaption>
+        </figure>
       </div>
     </section>
   );

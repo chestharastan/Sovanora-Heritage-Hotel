@@ -1,15 +1,19 @@
 import React, { useEffect, useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { Menu, Phone, X } from 'lucide-react';
 import { BRAND_INFO } from '../data/hotelData';
+import { useBooking } from '../context/BookingContext';
 
 const NAV_LINKS = [
-  { label: 'Discover', href: '#story' },
-  { label: 'The Hotel', href: '#explore-3d' },
-  { label: 'Accommodation', href: '#stay' },
-  { label: 'Experiences', href: '#experiences' },
+  { label: 'About', href: '#story' },
+  { label: 'Rooms', href: '#stay' },
+  { label: 'Hotel map', href: '#explore-3d' },
+  { label: 'Things to do', href: '#experiences' },
+  { label: 'Dining', href: '#dining' },
+  { label: 'Photos', href: '#gallery' },
 ];
 
 export const Navbar: React.FC = () => {
+  const { goToBooking } = useBooking();
   const [overHero, setOverHero] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -17,9 +21,7 @@ export const Navbar: React.FC = () => {
     const handleScroll = () => {
       const heroEl = document.getElementById('hero-section');
       if (heroEl) {
-        const rect = heroEl.getBoundingClientRect();
-        // Stay in hero overlay styling while hero occupies the top bar
-        setOverHero(rect.bottom > 84);
+        setOverHero(heroEl.getBoundingClientRect().bottom > 84);
       } else {
         setOverHero(window.scrollY < window.innerHeight * 0.8);
       }
@@ -34,40 +36,46 @@ export const Navbar: React.FC = () => {
     };
   }, []);
 
-  const handleLinkClick = () => {
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileOpen]);
+
+  const light = overHero && !mobileOpen;
+
+  const handleBook = () => {
     setMobileOpen(false);
+    goToBooking();
   };
 
   return (
     <header
-      className={`fixed top-0 inset-x-0 z-50 transition-all duration-500 ${
-        overHero
-          ? 'bg-gradient-to-b from-[#101512]/55 via-[#101512]/25 to-transparent py-5 text-[#FAF8F4]'
-          : 'bg-[#FAF8F4]/92 backdrop-blur-md border-b border-[#101512]/10 py-3.5 text-[#101512] shadow-[0_1px_16px_rgba(16,21,18,0.04)]'
+      className={`fixed top-0 inset-x-0 z-50 transition-colors duration-300 ${
+        light
+          ? 'bg-gradient-to-b from-night/50 to-transparent text-paper'
+          : 'bg-paper/95 backdrop-blur-md border-b border-teak/10 text-teak'
       }`}
     >
-      <div className="max-w-[1400px] mx-auto px-6 md:px-12 flex items-center justify-between">
-        {/* Zone 1: Brand Wordmark */}
+      <div className="max-w-[1280px] mx-auto px-5 md:px-12 h-16 md:h-[72px] flex items-center justify-between gap-6">
         <a
           href="#hero-section"
-          className="group flex items-center gap-3 focus:outline-none"
-          aria-label="Sovanora Heritage Hotel Home"
+          className="font-display text-xl md:text-2xl tracking-[0.22em] uppercase"
+          aria-label={`${BRAND_INFO.fullName}, back to top`}
         >
-          <span className="font-serif-editorial text-xl md:text-2xl tracking-[0.26em] uppercase font-medium">
-            {BRAND_INFO.shortName}
-          </span>
+          {BRAND_INFO.shortName}
         </a>
 
-        {/* Zone 2: Minimal Center Navigation */}
-        <nav aria-label="Primary Navigation" className="hidden md:flex items-center gap-10">
+        <nav aria-label="Main" className="hidden lg:flex items-center gap-8">
           {NAV_LINKS.map((link) => (
             <a
               key={link.href}
               href={link.href}
-              className={`relative text-[11px] uppercase tracking-[0.22em] font-medium transition-colors duration-300 after:content-[''] after:absolute after:left-0 after:-bottom-1.5 after:h-px after:w-0 after:transition-all after:duration-300 hover:after:w-full ${
-                overHero
-                  ? 'text-[#FAF8F4]/90 hover:text-white after:bg-[#D8CCB7]'
-                  : 'text-[#101512]/70 hover:text-[#142D26] after:bg-[#142D26]'
+              className={`text-[0.95rem] transition-colors ${
+                light ? 'text-paper/90 hover:text-paper' : 'text-teak/80 hover:text-jade'
               }`}
             >
               {link.label}
@@ -75,58 +83,60 @@ export const Navbar: React.FC = () => {
           ))}
         </nav>
 
-        {/* Zone 3: Single Primary Action */}
-        <div className="flex items-center gap-4">
-          <a
-            href="#reservation"
-            className={`hidden sm:inline-flex items-center justify-center px-6 py-2.5 text-[11px] uppercase tracking-[0.22em] font-medium transition-all duration-300 border ${
-              overHero
-                ? 'bg-[#FAF8F4]/95 text-[#101512] border-[#FAF8F4] hover:bg-[#B69A69] hover:border-[#B69A69] hover:text-white'
-                : 'bg-[#142D26] text-[#FAF8F4] border-[#142D26] hover:bg-[#101512] hover:border-[#101512]'
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={handleBook}
+            className={`hidden sm:inline-flex items-center justify-center rounded-full px-5 py-2.5 text-[0.95rem] font-medium transition-colors ${
+              light
+                ? 'bg-paper text-jade hover:bg-celadon'
+                : 'bg-jade text-paper hover:bg-jade-dark'
             }`}
           >
-            Reserve
-          </a>
+            Book a room
+          </button>
 
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
-            className={`md:hidden p-2 border transition-colors ${
-              overHero
-                ? 'border-[#FAF8F4]/35 text-[#FAF8F4] hover:bg-[#FAF8F4]/10'
-                : 'border-[#101512]/15 text-[#101512] hover:bg-[#101512]/5'
+            className={`lg:hidden inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-[0.95rem] border transition-colors ${
+              light ? 'border-paper/40 hover:bg-paper/10' : 'border-teak/20 hover:bg-teak/5'
             }`}
-            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={mobileOpen}
+            aria-controls="mobile-menu"
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            <span className="hidden sm:inline">Menu</span>
           </button>
         </div>
       </div>
 
-      {/* Responsive Mobile Navigation Drawer */}
       {mobileOpen && (
-        <div className="md:hidden bg-[#FAF8F4] text-[#101512] border-b border-[#101512]/10 px-6 pt-6 pb-8 shadow-xl">
-          <nav aria-label="Mobile Navigation" className="flex flex-col gap-5">
-            {NAV_LINKS.map((link, idx) => (
-              <a
-                key={link.href}
-                href={link.href}
-                onClick={handleLinkClick}
-                className="flex items-baseline justify-between border-b border-[#101512]/8 pb-3 text-lg font-serif-editorial tracking-wide text-[#101512] hover:text-[#142D26]"
-              >
-                <span>{link.label}</span>
-                <span className="font-mono-tabular text-[11px] text-[#B69A69]">
-                  0{idx + 1}
-                </span>
-              </a>
-            ))}
+        <div id="mobile-menu" className="lg:hidden bg-paper border-b border-teak/10 shadow-xl">
+          <nav aria-label="Mobile" className="max-w-[1280px] mx-auto px-5 md:px-12 pt-2 pb-6">
+            <ul className="divide-y divide-teak/10">
+              {NAV_LINKS.map((link) => (
+                <li key={link.href}>
+                  <a
+                    href={link.href}
+                    onClick={() => setMobileOpen(false)}
+                    className="block py-3.5 font-display text-2xl text-teak hover:text-jade"
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <button type="button" onClick={handleBook} className="btn-primary w-full mt-5 py-3.5">
+              Book a room
+            </button>
             <a
-              href="#reservation"
-              onClick={handleLinkClick}
-              className="mt-2 inline-flex items-center justify-center w-full py-3.5 bg-[#142D26] text-[#FAF8F4] text-xs uppercase tracking-[0.22em] font-medium"
+              href={`tel:${BRAND_INFO.phone.replace(/\s/g, '')}`}
+              className="mt-3 flex items-center justify-center gap-2 py-2 text-teak/80"
             >
-              Reserve Your Stay
+              <Phone className="w-4 h-4" aria-hidden="true" />
+              Or call us on {BRAND_INFO.phone}
             </a>
           </nav>
         </div>
