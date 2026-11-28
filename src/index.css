@@ -1,0 +1,79 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --color-forest: #142D26;
+    --color-obsidian: #101512;
+    --color-ivory: #F4F0E8;
+    --color-alabaster: #FAF8F4;
+    --color-stone: #ECE6DA;
+    --color-gold: #B69A69;
+    --color-beige: #D8CCB7;
+    --font-serif: 'Cormorant Garamond', Georgia, serif;
+    --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    background-color: #F4F0E8;
+    color: #101512;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #F4F0E8;
+    color: #101512;
+    overflow-x: hidden;
+  }
+
+  section[id] {
+    scroll-margin-top: 72px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+.font-serif-editorial {
+  font-family: var(--font-serif);
+}
+
+.font-sans-geometric {
+  font-family: var(--font-sans);
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+/* Custom subtle scrollbars for editorial feel */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #F4F0E8;
+}
+::-webkit-scrollbar-thumb {
+  background: #C7B99F;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #142D26;
+}

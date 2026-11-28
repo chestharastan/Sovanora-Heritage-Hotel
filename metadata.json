@@ -1,0 +1,6 @@
+{
+  "name": "Sovanora Heritage Hotel & Resort",
+  "description": "Discover the Beauty of Stillness. An immersive 3D luxury boutique heritage hotel and resort in Battambang, Cambodia inspired by traditional Khmer architecture.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
