@@ -2,6 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { BedDouble, Check, Maximize, Trees, Users, X } from 'lucide-react';
 import { ACCOMMODATIONS, AccommodationRoom } from '../data/hotelData';
 import { useBooking } from '../context/BookingContext';
+import { setScrollLocked } from '../utils/motion';
+import { ImageReveal, Reveal, SplitText } from './Reveal';
 
 const RoomFacts: React.FC<{ room: AccommodationRoom }> = ({ room }) => (
   <ul className="space-y-2 text-[0.95rem] text-teak/80">
@@ -36,12 +38,11 @@ export const StaySection: React.FC = () => {
       if (e.key === 'Escape') setOpenRoom(null);
     };
     window.addEventListener('keydown', onKeyDown);
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    setScrollLocked(true);
     closeButtonRef.current?.focus();
     return () => {
       window.removeEventListener('keydown', onKeyDown);
-      document.body.style.overflow = previousOverflow;
+      setScrollLocked(false);
       lastTriggerRef.current?.focus({ preventScroll: true });
     };
   }, [openRoom]);
@@ -62,15 +63,15 @@ export const StaySection: React.FC = () => {
     <section id="stay" className="bg-celadon py-20 md:py-28" aria-labelledby="stay-heading">
       <div className="max-w-[1280px] mx-auto px-5 md:px-12">
         <div className="max-w-2xl mb-10 md:mb-14">
-          <h2 id="stay-heading" className="text-4xl sm:text-5xl leading-[1.1]">
-            Rooms and villas
-          </h2>
-          <p className="mt-4 text-[1.0625rem] text-teak/80">
-            Three ways to stay. Prices are per room, per night, and always include breakfast.
-          </p>
+          <SplitText id="stay-heading" text="Rooms and villas" className="text-4xl sm:text-5xl leading-[1.1]" />
+          <Reveal delay={0.15}>
+            <p className="mt-4 text-[1.0625rem] text-teak/80">
+              Three ways to stay. Prices are per room, per night, and always include breakfast.
+            </p>
+          </Reveal>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+        <Reveal stagger={0.14} className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
           {ACCOMMODATIONS.map((room) => {
             const isSelected = draft.roomId === room.id;
             return (
@@ -86,12 +87,15 @@ export const StaySection: React.FC = () => {
                   className="relative block aspect-[4/3] overflow-hidden bg-celadon-deep group"
                   aria-label={`See photos and details of the ${room.name}`}
                 >
-                  <img
-                    src={room.image}
-                    alt=""
-                    className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-                    loading="lazy"
-                  />
+                  <ImageReveal radius={0} className="w-full h-full">
+                    <img
+                      data-reveal-img
+                      src={room.image}
+                      alt=""
+                      className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                      loading="lazy"
+                    />
+                  </ImageReveal>
                   {isSelected && (
                     <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-paper px-3 py-1 text-sm font-medium text-jade shadow">
                       <Check className="w-4 h-4" aria-hidden="true" />
@@ -137,7 +141,7 @@ export const StaySection: React.FC = () => {
               </article>
             );
           })}
-        </div>
+        </Reveal>
       </div>
 
       {openRoom && (
@@ -149,7 +153,8 @@ export const StaySection: React.FC = () => {
             role="dialog"
             aria-modal="true"
             aria-labelledby="room-modal-title"
-            className="relative w-full max-w-3xl max-h-[92svh] overflow-y-auto bg-paper rounded-t-3xl sm:rounded-3xl shadow-2xl"
+            data-lenis-prevent
+            className="relative w-full max-w-3xl max-h-[92svh] overflow-y-auto overscroll-contain bg-paper rounded-t-3xl sm:rounded-3xl shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <button

@@ -74,7 +74,7 @@ export const Navbar: React.FC = () => {
             <a
               key={link.href}
               href={link.href}
-              className={`text-[0.95rem] transition-colors ${
+              className={`nav-link text-[0.95rem] transition-colors ${
                 light ? 'text-paper/90 hover:text-paper' : 'text-teak/80 hover:text-jade'
               }`}
             >

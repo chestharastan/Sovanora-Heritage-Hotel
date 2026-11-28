@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
 import { ACCOMMODATIONS } from '../data/hotelData';
 import { addDaysIso, MAX_GUESTS_PER_ROOM, toIsoDate } from '../utils/bookingLogic';
+import { scrollToElement } from '../utils/motion';
 
 /**
  * The parts of a booking a guest can pick anywhere on the page (hero date bar,
@@ -82,7 +83,7 @@ export const BookingProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const goToBooking = useCallback(() => {
     const section = document.getElementById('reservation');
     if (!section) return;
-    section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    scrollToElement(section);
     const heading = document.getElementById('reservation-heading');
     heading?.focus({ preventScroll: true });
   }, []);

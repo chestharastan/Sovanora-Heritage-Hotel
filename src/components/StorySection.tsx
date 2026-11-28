@@ -1,6 +1,7 @@
 import React from 'react';
 import { Coffee, Map, UtensilsCrossed, Waves } from 'lucide-react';
 import { IMAGES } from '../data/hotelData';
+import { ImageReveal, Reveal, SplitText } from './Reveal';
 
 const FACTS = [
   {
@@ -34,14 +35,14 @@ export const StorySection: React.FC = () => {
     >
       <div className="max-w-[1280px] mx-auto px-5 md:px-12 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
         <div className="lg:col-span-6">
-          <h2 id="story-heading" className="text-4xl sm:text-5xl leading-[1.1]">
-            Welcome to Sovanora
-          </h2>
-          <p lang="km" className="mt-2 text-xl text-silk-deep" title="“Welcome” in Khmer">
-            សូមស្វាគមន៍
-          </p>
+          <SplitText id="story-heading" text="Welcome to Sovanora" className="text-4xl sm:text-5xl leading-[1.1]" />
+          <Reveal delay={0.2}>
+            <p lang="km" className="mt-2 text-xl text-silk-deep" title="“Welcome” in Khmer">
+              សូមស្វាគមន៍
+            </p>
+          </Reveal>
 
-          <div className="mt-6 space-y-4 text-[1.0625rem] text-teak/80 max-w-[60ch]">
+          <Reveal className="mt-6 space-y-4 text-[1.0625rem] text-teak/80 max-w-[60ch]">
             <p>
               Sovanora is a small hotel on Lotus Garden Road in Battambang, Cambodia. It’s built in
               the classic Khmer style, with limewashed walls, carved teak doors and deep tiled roofs
@@ -51,9 +52,9 @@ export const StorySection: React.FC = () => {
               There are just 24 rooms and villas, set around a pool and two lotus ponds. It’s a place
               to slow down: swim, eat well, and see the countryside at your own pace.
             </p>
-          </div>
+          </Reveal>
 
-          <ul className="mt-10 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-7">
+          <Reveal as="ul" className="mt-10 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-7">
             {FACTS.map(({ icon: Icon, title, text }) => (
               <li key={title} className="flex gap-4">
                 <span className="shrink-0 w-11 h-11 rounded-full bg-celadon text-jade inline-flex items-center justify-center">
@@ -65,18 +66,19 @@ export const StorySection: React.FC = () => {
                 </div>
               </li>
             ))}
-          </ul>
+          </Reveal>
         </div>
 
         <figure className="lg:col-span-6">
-          <div className="aspect-[4/3] lg:aspect-[4/5] overflow-hidden rounded-2xl bg-celadon">
+          <ImageReveal parallax={4} className="aspect-[4/3] lg:aspect-[4/5] overflow-hidden rounded-2xl bg-celadon">
             <img
+              data-reveal-img
               src={IMAGES.exterior}
               alt="The hotel’s limewashed colonnade with teak doors and a stone lotus fountain"
               className="w-full h-full object-cover"
               loading="lazy"
             />
-          </div>
+          </ImageReveal>
           <figcaption className="mt-3 text-sm text-teak/65">
             The south colonnade, next to the lotus ponds.
           </figcaption>

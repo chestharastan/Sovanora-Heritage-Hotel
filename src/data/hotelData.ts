@@ -60,16 +60,28 @@ export interface GalleryItem {
   aspect: 'wide' | 'portrait' | 'square';
 }
 
+/**
+ * Scroll-driven arrival film, AI-upscaled from the 720p original and encoded
+ * for instant seeking. Files under /media are versioned (v2) and cached forever,
+ * so a new edit must use a new file name.
+ */
 export const HERO_VIDEO = {
-  scrubSrc: '/assets/aistudio/sovanora_hero_scrub.mp4',
-  masterSrc: '/assets/aistudio/gemini_generated_video_e10a2f76_b5642184.mp4',
-  poster: '/assets/aistudio/hero_poster.jpg',
+  sources: {
+    720: '/media/hero-v2-720.mp4',
+    1080: '/media/hero-v2-1080.mp4',
+    1440: '/media/hero-v2-1440.mp4',
+  },
+  poster: '/media/hero-v2-poster-1920.webp',
+  posterSrcSet:
+    '/media/hero-v2-poster-1280.webp 1280w, /media/hero-v2-poster-1920.webp 1920w, /media/hero-v2-poster-2560.webp 2560w',
+  /** The film covers the screen, so on tall screens it's drawn wider than the viewport. */
+  posterSizes: '(max-aspect-ratio: 16/9) 178vh, 100vw',
 };
 
 export const ESTATE_FRAMES = {
-  overview: '/assets/aistudio/estate_frames/frame_3.jpg',
-  poolVista: '/assets/aistudio/estate_frames/frame_4.jpg',
-  courtyardClose: '/assets/aistudio/estate_frames/frame_5.jpg',
+  overview: '/media/estate-v2-overview.webp',
+  poolVista: '/media/estate-v2-pool.webp',
+  courtyardClose: '/media/estate-v2-courtyard.webp',
 };
 
 export const IMAGES = {

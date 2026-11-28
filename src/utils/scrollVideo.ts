@@ -80,3 +80,34 @@ export function computeHeroOverlayState(progress: number): HeroOverlayState {
     activeChapter,
   };
 }
+
+export type HeroRendition = 720 | 1080 | 1440;
+
+export interface HeroViewport {
+  /** CSS pixels */
+  width: number;
+  height: number;
+  devicePixelRatio: number;
+  /** navigator.connection.saveData */
+  saveData?: boolean;
+  /** navigator.connection.effectiveType, e.g. '4g' */
+  effectiveType?: string;
+}
+
+/**
+ * Picks the smallest hero film that still looks sharp on this screen.
+ * The film is 16:9 and fills the screen (object-fit: cover), so on a tall
+ * phone it's drawn much wider than the viewport. Phones are capped at 1080p
+ * to keep the download light, and slow or data-saving connections get 720p.
+ */
+export function pickHeroRendition(v: HeroViewport): HeroRendition {
+  if (v.saveData || ['slow-2g', '2g', '3g'].includes(v.effectiveType ?? '')) {
+    return 720;
+  }
+  const dpr = Math.min(Math.max(v.devicePixelRatio || 1, 1), 2);
+  const drawnWidth = Math.max(v.width, (v.height * 16) / 9) * dpr;
+  const isPhone = Math.min(v.width, v.height) < 600;
+  if (drawnWidth <= 1400) return 720;
+  if (drawnWidth <= 2200 || isPhone) return 1080;
+  return 1440;
+}

@@ -4,10 +4,12 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowDown } from 'lucide-react';
 import { ACCOMMODATIONS, HERO_VIDEO } from '../data/hotelData';
 import { QuickBookBar } from './QuickBookBar';
+import { Reveal, SplitText } from './Reveal';
 import {
   computeHeroOverlayState,
   computeVideoTimeFromProgress,
   HeroOverlayState,
+  pickHeroRendition,
 } from '../utils/scrollVideo';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -104,11 +106,20 @@ export const VideoHeroSection: React.FC = () => {
     video.addEventListener('canplay', handleCanPlay);
     video.addEventListener('seeked', handleSeeked);
 
-    // If cached in memory already
-    if (video.readyState >= 2) {
-      handleCanPlay();
-    } else {
-      video.load();
+    // Load only the film size this screen needs. Visitors who prefer reduced
+    // motion never scrub the film, so they just keep the poster and skip the download.
+    if (!prefersReducedMotion) {
+      const conn = (
+        navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }
+      ).connection;
+      const rendition = pickHeroRendition({
+        width: window.innerWidth,
+        height: window.innerHeight,
+        devicePixelRatio: window.devicePixelRatio,
+        saveData: conn?.saveData,
+        effectiveType: conn?.effectiveType,
+      });
+      video.src = HERO_VIDEO.sources[rendition];
     }
 
     let ctx: gsap.Context | null = null;
@@ -123,6 +134,8 @@ export const VideoHeroSection: React.FC = () => {
           scrub: 0.35,
           anticipatePin: 1,
           invalidateOnRefresh: true,
+          // The pin adds scroll space above every other section, so measure it first.
+          refreshPriority: 1,
           onUpdate: (self) => {
             const p = self.progress;
             setProgress(p);
@@ -142,6 +155,9 @@ export const VideoHeroSection: React.FC = () => {
         });
       }, section);
     }
+
+    // Reveals lower down were measured before the pin existed; re-measure them now.
+    ScrollTrigger.refresh();
 
     return () => {
       video.removeEventListener('loadedmetadata', handleLoadedMetadata);
@@ -174,6 +190,8 @@ export const VideoHeroSection: React.FC = () => {
         {/* Immediate First-Frame Poster Layer — guarantees zero blank frame while video initializes */}
         <img
           src={HERO_VIDEO.poster}
+          srcSet={HERO_VIDEO.posterSrcSet}
+          sizes={HERO_VIDEO.posterSizes}
           alt="Sovanora Heritage Hotel & Resort — Khmer arrival terrace overlooking central pool and lotus gardens"
           className="absolute inset-0 h-full w-full object-cover object-center select-none pointer-events-none"
           fetchPriority="high"
@@ -182,7 +200,6 @@ export const VideoHeroSection: React.FC = () => {
         {/* Scroll-Controlled High-Resolution Video Layer */}
         <video
           ref={videoRef}
-          poster={HERO_VIDEO.poster}
           preload="auto"
           muted
           playsInline
@@ -191,10 +208,7 @@ export const VideoHeroSection: React.FC = () => {
           className={`absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-500 ${
             videoReady ? 'opacity-100' : 'opacity-0'
           }`}
-        >
-          <source src={HERO_VIDEO.scrubSrc} type="video/mp4" />
-          <source src={HERO_VIDEO.masterSrc} type="video/mp4" />
-        </video>
+        />
 
         {/* Vignette: light at the top for the nav, deeper at the bottom for the text and booking bar */}
         <div
@@ -214,16 +228,22 @@ export const VideoHeroSection: React.FC = () => {
           }}
         >
           <div className="max-w-[1280px] w-full mx-auto">
-            <h1 className="text-[2.5rem] leading-[1.08] sm:text-6xl lg:text-[4.5rem] text-paper max-w-3xl drop-shadow-[0_2px_20px_rgba(10,20,16,0.35)]">
-              A quiet Khmer garden hotel in Battambang
-            </h1>
-            <p className="mt-4 text-base sm:text-lg text-paper/90 max-w-xl">
-              24 rooms and villas around a pool and lotus ponds. Breakfast included, from $
-              {lowestPrice} a night.
-            </p>
-            <div className="mt-7 md:mt-9">
-              <QuickBookBar />
-            </div>
+            <SplitText
+              as="h1"
+              immediate
+              delay={0.2}
+              text="A quiet Khmer garden hotel in Battambang"
+              className="text-[2.5rem] leading-[1.08] sm:text-6xl lg:text-[4.5rem] text-paper max-w-3xl drop-shadow-[0_2px_20px_rgba(10,20,16,0.35)]"
+            />
+            <Reveal immediate delay={0.75} stagger={0.15}>
+              <p className="mt-4 text-base sm:text-lg text-paper/90 max-w-xl">
+                24 rooms and villas around a pool and lotus ponds. Breakfast included, from $
+                {lowestPrice} a night.
+              </p>
+              <div className="mt-7 md:mt-9">
+                <QuickBookBar />
+              </div>
+            </Reveal>
           </div>
         </div>
 
@@ -255,7 +275,7 @@ export const VideoHeroSection: React.FC = () => {
             className="max-w-[1280px] mx-auto px-5 md:px-12 pb-3 flex items-center gap-2 text-sm text-paper/80 transition-opacity"
             style={{ opacity: progress > 0.02 ? 0 : 1 }}
           >
-            <ArrowDown className="w-3.5 h-3.5" aria-hidden="true" />
+            <ArrowDown className="w-3.5 h-3.5 animate-drift" aria-hidden="true" />
             <span>Scroll to explore</span>
           </div>
           <div className="h-[3px] w-full bg-paper/15">

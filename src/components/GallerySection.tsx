@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { GALLERY_ITEMS, GalleryItem } from '../data/hotelData';
+import { setScrollLocked } from '../utils/motion';
+import { Reveal, SplitText } from './Reveal';
 
 type Filter = 'All' | GalleryItem['category'];
 
@@ -31,11 +33,10 @@ export const GallerySection: React.FC = () => {
       else if (e.key === 'ArrowLeft') showPrev();
     };
     window.addEventListener('keydown', onKeyDown);
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    setScrollLocked(true);
     return () => {
       window.removeEventListener('keydown', onKeyDown);
-      document.body.style.overflow = previousOverflow;
+      setScrollLocked(false);
     };
   }, [isOpen, items.length]);
 
@@ -47,11 +48,9 @@ export const GallerySection: React.FC = () => {
     <section id="gallery" className="bg-celadon py-20 md:py-28" aria-labelledby="gallery-heading">
       <div className="max-w-[1280px] mx-auto px-5 md:px-12">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
-          <h2 id="gallery-heading" className="text-4xl sm:text-5xl leading-[1.1]">
-            Photos
-          </h2>
+          <SplitText id="gallery-heading" text="Photos" className="text-4xl sm:text-5xl leading-[1.1]" />
 
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Filter photos">
+          <Reveal stagger={0.05} className="flex flex-wrap gap-2" role="group" aria-label="Filter photos">
             {FILTERS.map((f) => {
               const selected = f === filter;
               return (
@@ -73,10 +72,11 @@ export const GallerySection: React.FC = () => {
                 </button>
               );
             })}
-          </div>
+          </Reveal>
         </div>
 
-        <ul className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4">
+        {/* Keyed by filter so a new selection plays the reveal again */}
+        <Reveal key={filter} as="ul" variant="scale" stagger={0.07} className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4">
           {items.map((item, idx) => {
             const featured = filter === 'All' && idx === 0;
             return (
@@ -102,7 +102,7 @@ export const GallerySection: React.FC = () => {
               </li>
             );
           })}
-        </ul>
+        </Reveal>
       </div>
 
       {current && lightboxIndex !== null && (

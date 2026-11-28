@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { startSmoothScroll } from './utils/motion';
 import { BookingProvider } from './context/BookingContext';
 import { Navbar } from './components/Navbar';
 import { VideoHeroSection } from './components/VideoHeroSection';
@@ -13,6 +14,8 @@ import { MobileBookingBar } from './components/MobileBookingBar';
 import { Footer } from './components/Footer';
 
 export default function App() {
+  useEffect(() => startSmoothScroll(), []);
+
   return (
     <BookingProvider>
       <div className="min-h-screen bg-paper text-teak">

@@ -135,7 +135,24 @@ import {
   clampProgress,
   computeVideoTimeFromProgress,
   computeHeroOverlayState,
+  pickHeroRendition,
 } from './scrollVideo';
+
+test('pickHeroRendition sends each screen the smallest film that stays sharp', () => {
+  // Small laptop, standard display: 1366 x 768 -> drawn 1366 wide
+  assert.equal(pickHeroRendition({ width: 1366, height: 768, devicePixelRatio: 1 }), 720);
+  // Full-HD monitor
+  assert.equal(pickHeroRendition({ width: 1920, height: 1080, devicePixelRatio: 1 }), 1080);
+  // Retina laptop: 1440 x 900 at 2x -> 3200 device px wide
+  assert.equal(pickHeroRendition({ width: 1440, height: 900, devicePixelRatio: 2 }), 1440);
+  // 1440p monitor
+  assert.equal(pickHeroRendition({ width: 2560, height: 1440, devicePixelRatio: 1 }), 1440);
+  // Phone (portrait, 3x): would want 1440 but phones are capped at 1080
+  assert.equal(pickHeroRendition({ width: 390, height: 844, devicePixelRatio: 3 }), 1080);
+  // Data saver or slow network always gets the light file
+  assert.equal(pickHeroRendition({ width: 2560, height: 1440, devicePixelRatio: 2, saveData: true }), 720);
+  assert.equal(pickHeroRendition({ width: 390, height: 844, devicePixelRatio: 3, effectiveType: '3g' }), 720);
+});
 
 test('scrollVideo maps scroll progress accurately forward and backward', () => {
   assert.equal(clampProgress(-0.5), 0);

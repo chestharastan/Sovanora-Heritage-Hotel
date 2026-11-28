@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Check, RotateCcw } from 'lucide-react';
 import { ESTATE_FRAMES, HOTEL_LOCATIONS_3D, HotelLocation3D } from '../data/hotelData';
+import { ImageReveal, Reveal, SplitText } from './Reveal';
 
 /** Pins on the photo are numbered so they match the list beside it. */
 const placeNumber = (loc: HotelLocation3D) => String(Number(loc.number));
@@ -16,17 +17,17 @@ export const EstateExplorerSection: React.FC = () => {
     <section id="explore-3d" className="bg-paper py-20 md:py-28" aria-labelledby="map-heading">
       <div className="max-w-[1280px] mx-auto px-5 md:px-12">
         <div className="max-w-2xl mb-10">
-          <h2 id="map-heading" className="text-4xl sm:text-5xl leading-[1.1]">
-            Find your way around
-          </h2>
-          <p className="mt-4 text-[1.0625rem] text-teak/80">
-            Everything is a short, shaded walk from your room. Pick a place to take a closer look.
-          </p>
+          <SplitText id="map-heading" text="Find your way around" className="text-4xl sm:text-5xl leading-[1.1]" />
+          <Reveal delay={0.15}>
+            <p className="mt-4 text-[1.0625rem] text-teak/80">
+              Everything is a short, shaded walk from your room. Pick a place to take a closer look.
+            </p>
+          </Reveal>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
           {/* Photo with pins */}
-          <div className="lg:col-span-8 relative aspect-[4/3] sm:aspect-[16/10] overflow-hidden rounded-2xl bg-night">
+          <ImageReveal from="left" className="lg:col-span-8 relative aspect-[4/3] sm:aspect-[16/10] overflow-hidden rounded-2xl bg-night">
             <div className="hidden" aria-hidden="true">
               <img src={ESTATE_FRAMES.poolVista} alt="" />
               <img src={ESTATE_FRAMES.courtyardClose} alt="" />
@@ -79,10 +80,10 @@ export const EstateExplorerSection: React.FC = () => {
                 Show the whole hotel
               </button>
             )}
-          </div>
+          </ImageReveal>
 
           {/* List of places */}
-          <ol className="lg:col-span-4 divide-y divide-teak/10 border-y border-teak/10">
+          <Reveal as="ol" stagger={0.08} delay={0.3} className="lg:col-span-4 divide-y divide-teak/10 border-y border-teak/10">
             {HOTEL_LOCATIONS_3D.map((loc) => {
               const isOpen = loc.id === activeId;
               return (
@@ -120,7 +121,7 @@ export const EstateExplorerSection: React.FC = () => {
                 </li>
               );
             })}
-          </ol>
+          </Reveal>
         </div>
       </div>
     </section>

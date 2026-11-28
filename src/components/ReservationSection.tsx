@@ -13,6 +13,8 @@ import {
   validateReservationInput,
 } from '../utils/bookingLogic';
 import { GuestStepper } from './GuestStepper';
+import { Reveal, SplitText } from './Reveal';
+import { scrollToElement } from '../utils/motion';
 
 type FieldErrors = Partial<Record<keyof ReservationInput, string>>;
 
@@ -115,7 +117,8 @@ export const ReservationSection: React.FC = () => {
     });
     setSubmitted(false);
     window.requestAnimationFrame(() => {
-      document.getElementById('reservation')?.scrollIntoView({ behavior: 'smooth' });
+      const section = document.getElementById('reservation');
+      if (section) scrollToElement(section);
       document.getElementById('confirmation-heading')?.focus({ preventScroll: true });
     });
   };
@@ -134,14 +137,13 @@ export const ReservationSection: React.FC = () => {
     <section id="reservation" className="bg-paper py-20 md:py-28" aria-labelledby="reservation-heading">
       <div className="max-w-[1280px] mx-auto px-5 md:px-12">
         <div className="max-w-2xl mb-10 md:mb-14">
-          <h2
+          <SplitText
             id="reservation-heading"
             tabIndex={-1}
+            text="Book your stay"
             className="text-4xl sm:text-5xl leading-[1.1] focus:outline-none"
-          >
-            Book your stay
-          </h2>
-          <p className="mt-4 text-[1.0625rem] text-teak/80">
+          />
+          <Reveal delay={0.15} as="p" className="mt-4 text-[1.0625rem] text-teak/80">
             Three quick steps. You don’t pay anything now. Prefer to talk? Call{' '}
             <a
               href={`tel:${BRAND_INFO.phone.replace(/\s/g, '')}`}
@@ -150,7 +152,7 @@ export const ReservationSection: React.FC = () => {
               {BRAND_INFO.phone}
             </a>
             .
-          </p>
+          </Reveal>
         </div>
 
         {confirmation ? (
@@ -160,7 +162,7 @@ export const ReservationSection: React.FC = () => {
             onNew={startNewBooking}
           />
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+          <Reveal stagger={0.15} className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
             <form
               id="booking-form"
               onSubmit={handleSubmit}
@@ -504,7 +506,7 @@ export const ReservationSection: React.FC = () => {
                 </p>
               </div>
             </aside>
-          </div>
+          </Reveal>
         )}
       </div>
     </section>
