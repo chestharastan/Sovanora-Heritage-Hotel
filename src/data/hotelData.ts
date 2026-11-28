@@ -7,7 +7,7 @@ export interface HotelLocation3D {
   highlights: string[];
   /** Real high-resolution frame captured directly from the Sovanora master video */
   focusImage: string;
-  /** Pin position (%) on the master overview still (frame_3.jpg) */
+  /** Pin position (%) on the overview still (ESTATE_FRAMES.overview) */
   hotspot: { x: number; y: number };
   /** Smooth cinematic focal zoom target when inspecting this location */
   zoomScale: number;
