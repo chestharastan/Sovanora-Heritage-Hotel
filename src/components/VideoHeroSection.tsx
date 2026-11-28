@@ -1,10 +1,13 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowDown } from 'lucide-react';
 import { ACCOMMODATIONS, HERO_VIDEO } from '../data/hotelData';
 import { QuickBookBar } from './QuickBookBar';
 import { Reveal, SplitText } from './Reveal';
+import { HeroLoader } from './HeroLoader';
+import { loadVideoWithProgress } from '../utils/loadVideo';
+import { setScrollLocked } from '../utils/motion';
 import {
   computeHeroOverlayState,
   computeVideoTimeFromProgress,
@@ -14,12 +17,23 @@ import {
 
 gsap.registerPlugin(ScrollTrigger);
 
+/** Longest the intro loader waits for the film before opening the site anyway. */
+const MAX_LOADER_MS = 6000;
+
 export const VideoHeroSection: React.FC = () => {
   const sectionRef = useRef<HTMLElement | null>(null);
   const pinRef = useRef<HTMLDivElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
+  const [reducedMotion] = useState(
+    () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
   const [videoReady, setVideoReady] = useState(false);
+  const [loadProgress, setLoadProgress] = useState(0);
+  const [gaveUpWaiting, setGaveUpWaiting] = useState(false);
+  // The intro loader covers the page until the film is ready; the headline animates as it lifts.
+  const [loaderMounted, setLoaderMounted] = useState(!reducedMotion);
+  const [introStarted, setIntroStarted] = useState(reducedMotion);
   const [progress, setProgress] = useState(0);
   const [overlay, setOverlay] = useState<HeroOverlayState>(() =>
     computeHeroOverlayState(0)
@@ -106,8 +120,12 @@ export const VideoHeroSection: React.FC = () => {
     video.addEventListener('canplay', handleCanPlay);
     video.addEventListener('seeked', handleSeeked);
 
-    // Load only the film size this screen needs. Visitors who prefer reduced
-    // motion never scrub the film, so they just keep the poster and skip the download.
+    // Load only the film size this screen needs, with real download progress for
+    // the intro loader. Visitors who prefer reduced motion never scrub the film,
+    // so they just keep the poster and skip the download.
+    const download = new AbortController();
+    let objectUrl: string | null = null;
+    let waitTimer = 0;
     if (!prefersReducedMotion) {
       const conn = (
         navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }
@@ -119,7 +137,26 @@ export const VideoHeroSection: React.FC = () => {
         saveData: conn?.saveData,
         effectiveType: conn?.effectiveType,
       });
-      video.src = HERO_VIDEO.sources[rendition];
+      const url = HERO_VIDEO.sources[rendition];
+      setScrollLocked(true);
+      waitTimer = window.setTimeout(() => setGaveUpWaiting(true), MAX_LOADER_MS);
+      let lastPct = -1;
+      const report = (fraction: number) => {
+        const pct = Math.floor(fraction * 100);
+        if (pct !== lastPct) {
+          lastPct = pct;
+          setLoadProgress(fraction);
+        }
+      };
+      loadVideoWithProgress(url, HERO_VIDEO.bytes[rendition], report, download.signal)
+        .then((blobUrl) => {
+          objectUrl = blobUrl;
+          video.src = blobUrl;
+        })
+        .catch(() => {
+          // Streaming download failed: let the browser fetch the file itself.
+          if (!download.signal.aborted) video.src = url;
+        });
     }
 
     let ctx: gsap.Context | null = null;
@@ -160,6 +197,10 @@ export const VideoHeroSection: React.FC = () => {
     ScrollTrigger.refresh();
 
     return () => {
+      download.abort();
+      window.clearTimeout(waitTimer);
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      setScrollLocked(false);
       video.removeEventListener('loadedmetadata', handleLoadedMetadata);
       video.removeEventListener('loadeddata', handleCanPlay);
       video.removeEventListener('canplay', handleCanPlay);
@@ -173,8 +214,16 @@ export const VideoHeroSection: React.FC = () => {
     };
   }, []);
 
+  const handleLoaderExitStart = useCallback(() => {
+    setIntroStarted(true);
+    setScrollLocked(false);
+  }, []);
+  const handleLoaderExited = useCallback(() => setLoaderMounted(false), []);
+
   const progressPct = Math.round(progress * 100);
   const lowestPrice = Math.min(...ACCOMMODATIONS.map((r) => r.pricePerNight));
+  // Until the film can move, keep the headline and booking bar up so the hero never looks empty.
+  const shownOverlay = videoReady ? overlay : computeHeroOverlayState(0);
 
   return (
     <section
@@ -183,6 +232,16 @@ export const VideoHeroSection: React.FC = () => {
       className="relative w-full bg-night"
       aria-label="Welcome to Sovanora"
     >
+      {loaderMounted && (
+        <HeroLoader
+          progress={loadProgress}
+          ready={videoReady}
+          timedOut={gaveUpWaiting}
+          onExitStart={handleLoaderExitStart}
+          onExited={handleLoaderExited}
+        />
+      )}
+
       <div
         ref={pinRef}
         className="relative h-[100svh] min-h-[640px] w-full overflow-hidden bg-night"
@@ -223,19 +282,20 @@ export const VideoHeroSection: React.FC = () => {
         <div
           className="absolute inset-0 z-10 flex flex-col justify-end px-5 md:px-12 pb-12 md:pb-14"
           style={{
-            opacity: overlay.openingOpacity,
-            pointerEvents: overlay.openingOpacity > 0.15 ? 'auto' : 'none',
+            opacity: shownOverlay.openingOpacity,
+            pointerEvents: shownOverlay.openingOpacity > 0.15 ? 'auto' : 'none',
           }}
         >
           <div className="max-w-[1280px] w-full mx-auto">
             <SplitText
               as="h1"
               immediate
+              play={introStarted}
               delay={0.2}
               text="A quiet Khmer garden hotel in Battambang"
               className="text-[2.5rem] leading-[1.08] sm:text-6xl lg:text-[4.5rem] text-paper max-w-3xl drop-shadow-[0_2px_20px_rgba(10,20,16,0.35)]"
             />
-            <Reveal immediate delay={0.75} stagger={0.15}>
+            <Reveal immediate play={introStarted} delay={0.75} stagger={0.15}>
               <p className="mt-4 text-base sm:text-lg text-paper/90 max-w-xl">
                 24 rooms and villas around a pool and lotus ponds. Breakfast included, from $
                 {lowestPrice} a night.
@@ -250,8 +310,8 @@ export const VideoHeroSection: React.FC = () => {
         {/* Middle of the film: a short caption */}
         <div
           className="absolute bottom-16 inset-x-0 px-5 md:px-12 z-10 pointer-events-none"
-          style={{ opacity: overlay.midCaptionOpacity }}
-          aria-hidden={overlay.midCaptionOpacity < 0.1}
+          style={{ opacity: shownOverlay.midCaptionOpacity }}
+          aria-hidden={shownOverlay.midCaptionOpacity < 0.1}
         >
           <p className="max-w-[1280px] mx-auto font-display text-2xl md:text-3xl text-paper leading-snug drop-shadow-[0_2px_16px_rgba(10,20,16,0.5)]">
             <span className="block max-w-md">Limewashed walls, carved teak and still water.</span>
@@ -261,13 +321,27 @@ export const VideoHeroSection: React.FC = () => {
         {/* End of the film: the brand line */}
         <div
           className="absolute bottom-16 inset-x-0 px-5 md:px-12 z-10 pointer-events-none"
-          style={{ opacity: overlay.closingCaptionOpacity }}
-          aria-hidden={overlay.closingCaptionOpacity < 0.1}
+          style={{ opacity: shownOverlay.closingCaptionOpacity }}
+          aria-hidden={shownOverlay.closingCaptionOpacity < 0.1}
         >
           <p className="max-w-[1280px] mx-auto font-display text-3xl md:text-5xl text-paper leading-tight drop-shadow-[0_2px_16px_rgba(10,20,16,0.5)]">
             Discover the beauty of stillness.
           </p>
         </div>
+
+        {/* On slow connections the loader opens the site before the film is ready; show how it's going. */}
+        {!reducedMotion && !videoReady && !loaderMounted && (
+          <div
+            role="status"
+            className="absolute bottom-6 right-5 md:right-12 z-20 inline-flex items-center gap-2.5 rounded-full bg-night/65 backdrop-blur-sm px-4 py-2 text-sm text-paper"
+          >
+            <span
+              className="w-3.5 h-3.5 rounded-full border-2 border-paper/30 border-t-silk animate-spin"
+              aria-hidden="true"
+            />
+            Loading the film <span className="tabular-nums">{Math.round(loadProgress * 100)}%</span>
+          </div>
+        )}
 
         {/* Scroll cue + film progress */}
         <div className="absolute bottom-0 inset-x-0 z-20 pointer-events-none">

@@ -26,6 +26,8 @@
     background-color: var(--color-paper);
     color: var(--color-teak);
     -webkit-tap-highlight-color: transparent;
+    /* Keep the layout from shifting when scrolling is locked (loader, dialogs). */
+    scrollbar-gutter: stable;
   }
 
   /* Smooth scrolling (Lenis) */

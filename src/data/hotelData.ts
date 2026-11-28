@@ -71,6 +71,12 @@ export const HERO_VIDEO = {
     1080: '/media/hero-v2-1080.mp4',
     1440: '/media/hero-v2-1440.mp4',
   },
+  /** File sizes, used for the loader's progress if the server omits Content-Length. */
+  bytes: {
+    720: 3740242,
+    1080: 6785859,
+    1440: 9069668,
+  },
   poster: '/media/hero-v2-poster-1920.webp',
   posterSrcSet:
     '/media/hero-v2-poster-1280.webp 1280w, /media/hero-v2-poster-1920.webp 1920w, /media/hero-v2-poster-2560.webp 2560w',

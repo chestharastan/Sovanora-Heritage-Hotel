@@ -14,6 +14,8 @@ interface RevealProps extends React.HTMLAttributes<HTMLElement> {
   immediate?: boolean;
   /** CSS selector for what to animate. Defaults to the direct children. */
   items?: string;
+  /** Hold the content hidden until this turns true (e.g. until the intro loader leaves). */
+  play?: boolean;
 }
 
 /**
@@ -27,6 +29,7 @@ export const Reveal: React.FC<RevealProps> = ({
   delay = 0,
   immediate = false,
   items,
+  play = true,
   children,
   ...rest
 }) => {
@@ -45,12 +48,13 @@ export const Reveal: React.FC<RevealProps> = ({
         ease: EASE_REVEAL,
         stagger,
         delay,
+        paused: !play,
         clearProps: 'transform,opacity',
         scrollTrigger: immediate ? undefined : { trigger: el, start: REVEAL_START, once: true },
       });
     });
     return () => mm.revert();
-  }, [variant, stagger, delay, immediate, items]);
+  }, [variant, stagger, delay, immediate, items, play]);
 
   return React.createElement(as, { ref, ...rest }, children);
 };
@@ -63,6 +67,8 @@ interface SplitTextProps {
   tabIndex?: number;
   delay?: number;
   immediate?: boolean;
+  /** Hold the words hidden until this turns true. */
+  play?: boolean;
 }
 
 /** A heading whose words rise one by one from behind a mask. */
@@ -71,6 +77,7 @@ export const SplitText: React.FC<SplitTextProps> = ({
   text,
   delay = 0,
   immediate = false,
+  play = true,
   ...rest
 }) => {
   const ref = useRef<HTMLHeadingElement | null>(null);
@@ -87,12 +94,13 @@ export const SplitText: React.FC<SplitTextProps> = ({
         ease: EASE_REVEAL,
         stagger: 0.07,
         delay,
+        paused: !play,
         clearProps: 'transform',
         scrollTrigger: immediate ? undefined : { trigger: el, start: REVEAL_START, once: true },
       });
     });
     return () => mm.revert();
-  }, [text, delay, immediate]);
+  }, [text, delay, immediate, play]);
 
   return React.createElement(
     as,

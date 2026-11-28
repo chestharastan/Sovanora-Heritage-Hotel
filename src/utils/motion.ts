@@ -14,6 +14,7 @@ export const REVEAL_START = 'top 86%';
 export { gsap, ScrollTrigger };
 
 let lenis: Lenis | null = null;
+let scrollLocked = false;
 
 /** Smooth, weighted wheel scrolling, kept in sync with ScrollTrigger. Returns a cleanup. */
 export function startSmoothScroll(): () => void {
@@ -21,6 +22,8 @@ export function startSmoothScroll(): () => void {
   // Anchor links honour each section's CSS scroll-margin-top (the fixed nav's height).
   const instance = new Lenis({ lerp: 0.1, smoothWheel: true, anchors: true });
   lenis = instance;
+  // A dialog or the intro loader may have locked scrolling before Lenis started.
+  if (scrollLocked) instance.stop();
   instance.on('scroll', ScrollTrigger.update);
   const tick = (time: number) => instance.raf(time * 1000);
   gsap.ticker.add(tick);
@@ -49,6 +52,7 @@ export function scrollToElement(el: HTMLElement): void {
 
 /** Freezes page scrolling behind dialogs (both native and smooth scrolling). */
 export function setScrollLocked(locked: boolean): void {
+  scrollLocked = locked;
   document.documentElement.style.overflow = locked ? 'hidden' : '';
   if (locked) lenis?.stop();
   else lenis?.start();
