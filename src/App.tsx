@@ -11,6 +11,7 @@ import { DiningSection } from './components/DiningSection';
 import { GallerySection } from './components/GallerySection';
 import { ReservationSection } from './components/ReservationSection';
 import { MobileBookingBar } from './components/MobileBookingBar';
+import { SectionRail } from './components/SectionRail';
 import { Footer } from './components/Footer';
 
 export default function App() {
@@ -49,6 +50,7 @@ export default function App() {
         </main>
 
         <Footer />
+        <SectionRail />
         <MobileBookingBar />
       </div>
     </BookingProvider>

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Menu, Phone, X } from 'lucide-react';
 import { BRAND_INFO } from '../data/hotelData';
 import { useBooking } from '../context/BookingContext';
+import { PAGE_SECTIONS, useSectionSpy } from '../utils/useSectionSpy';
 
 const NAV_LINKS = [
   { label: 'About', href: '#story' },
@@ -14,6 +15,8 @@ const NAV_LINKS = [
 
 export const Navbar: React.FC = () => {
   const { goToBooking } = useBooking();
+  const activeSection = useSectionSpy();
+  const activeHref = activeSection >= 0 ? `#${PAGE_SECTIONS[activeSection].id}` : null;
   const [overHero, setOverHero] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -74,8 +77,13 @@ export const Navbar: React.FC = () => {
             <a
               key={link.href}
               href={link.href}
+              aria-current={link.href === activeHref ? 'true' : undefined}
               className={`nav-link text-[0.95rem] transition-colors ${
-                light ? 'text-paper/90 hover:text-paper' : 'text-teak/80 hover:text-jade'
+                light
+                  ? 'text-paper/90 hover:text-paper'
+                  : link.href === activeHref
+                    ? 'text-jade'
+                    : 'text-teak/80 hover:text-jade'
               }`}
             >
               {link.label}

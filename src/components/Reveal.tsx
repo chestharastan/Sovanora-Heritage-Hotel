@@ -1,12 +1,22 @@
 import React, { useLayoutEffect, useRef } from 'react';
 import { EASE_REVEAL, gsap, MOTION_OK, REVEAL_START } from '../utils/motion';
 
-type RevealTag = 'div' | 'ul' | 'ol' | 'p' | 'figure' | 'aside' | 'dl';
+type RevealTag = 'div' | 'ul' | 'ol' | 'p' | 'figure' | 'aside' | 'dl' | 'span';
+
+const VARIANT_FROM = {
+  up: { opacity: 0, y: 34 },
+  scale: { opacity: 0, y: 24, scale: 0.94 },
+  left: { opacity: 0, x: -28 },
+  line: { scaleX: 0, transformOrigin: 'left center' },
+} as const;
 
 interface RevealProps extends React.HTMLAttributes<HTMLElement> {
   as?: RevealTag;
-  /** up: rise and fade in. scale: rise with a slight grow, for photo grids. */
-  variant?: 'up' | 'scale';
+  /**
+   * up: rise and fade in. scale: rise with a slight grow, for photo grids.
+   * left: slide in from the left. line: draw a divider across from the left.
+   */
+  variant?: keyof typeof VARIANT_FROM;
   /** Seconds between each child starting. */
   stagger?: number;
   delay?: number;
@@ -43,8 +53,8 @@ export const Reveal: React.FC<RevealProps> = ({
       const targets = items ? el.querySelectorAll(items) : Array.from(el.children);
       if (!targets.length) return;
       gsap.from(targets, {
-        ...(variant === 'scale' ? { opacity: 0, y: 24, scale: 0.94 } : { opacity: 0, y: 34 }),
-        duration: 1.1,
+        ...VARIANT_FROM[variant],
+        duration: variant === 'line' ? 1.5 : 1.1,
         ease: EASE_REVEAL,
         stagger,
         delay,

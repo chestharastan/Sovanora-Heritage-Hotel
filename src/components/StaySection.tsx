@@ -23,7 +23,7 @@ const RoomFacts: React.FC<{ room: AccommodationRoom; compact?: boolean }> = ({ r
     }
   >
     {roomFacts(room).map(({ icon: Icon, text, wide }) => (
-      <li key={text} className={`flex items-start gap-2.5 ${compact && wide ? 'col-span-2' : ''}`}>
+      <li key={text} data-anim className={`flex items-start gap-2.5 ${compact && wide ? 'col-span-2' : ''}`}>
         <Icon className="w-4 h-4 mt-[3px] text-jade shrink-0" aria-hidden="true" />
         <span>{text}</span>
       </li>
@@ -112,11 +112,13 @@ export const StaySection: React.FC = () => {
                       aria-hidden="true"
                     />
 
-                    {/* Price on the photo, counting up as the card appears */}
-                    <span className="absolute left-4 bottom-4 inline-flex items-baseline gap-1.5 rounded-full bg-paper/92 backdrop-blur px-4 py-2 text-teak shadow-sm">
-                      <CountUp value={room.pricePerNight} prefix="$" fromZeroOnView className="text-xl font-semibold tabular-nums" />
-                      <span className="text-sm text-teak/70">per night</span>
-                    </span>
+                    {/* Price on the photo: slides in from the left and counts up */}
+                    <Reveal as="span" variant="left" delay={0.35} className="absolute left-4 bottom-4">
+                      <span className="inline-flex items-baseline gap-1.5 rounded-full bg-paper/92 backdrop-blur px-4 py-2 text-teak shadow-sm">
+                        <CountUp value={room.pricePerNight} prefix="$" fromZeroOnView className="text-xl font-semibold tabular-nums" />
+                        <span className="text-sm text-teak/70">per night</span>
+                      </span>
+                    </Reveal>
 
                     <span
                       className="absolute right-4 bottom-4 inline-flex items-center gap-1.5 rounded-full bg-night/55 backdrop-blur px-3 py-1.5 text-sm text-paper opacity-0 translate-y-2 transition-all duration-500 group-hover:opacity-100 group-hover:translate-y-0"
@@ -134,15 +136,28 @@ export const StaySection: React.FC = () => {
                     )}
                   </button>
 
-                  <div className="p-6 lg:p-8 flex flex-col flex-1">
-                    <h3 className="text-[1.75rem] leading-tight">{room.name}</h3>
-                    <p className="mt-2 text-teak/75">{room.tagline}</p>
+                  <Reveal
+                    items="[data-anim]"
+                    stagger={0.07}
+                    delay={0.2}
+                    className="p-6 lg:p-8 flex flex-col flex-1"
+                  >
+                    <h3 data-anim className="text-[1.75rem] leading-tight">
+                      {room.name}
+                    </h3>
+                    <p data-anim className="mt-2 text-teak/75">
+                      {room.tagline}
+                    </p>
 
                     <div className="mt-6">
                       <RoomFacts room={room} compact />
                     </div>
 
-                    <div className="mt-auto pt-7 flex flex-wrap gap-3">
+                    <Reveal variant="line" delay={0.55} className="mt-auto pt-7">
+                      <span className="block h-px bg-teak/12" />
+                    </Reveal>
+
+                    <div data-anim className="pt-6 flex flex-wrap gap-3">
                       <button
                         type="button"
                         onClick={() => handleBook(room.id)}
@@ -158,7 +173,7 @@ export const StaySection: React.FC = () => {
                         Details
                       </button>
                     </div>
-                  </div>
+                  </Reveal>
                 </article>
               </li>
             );

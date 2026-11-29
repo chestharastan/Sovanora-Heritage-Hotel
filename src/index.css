@@ -166,7 +166,8 @@
     transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
   }
   .nav-link:hover::after,
-  .nav-link:focus-visible::after {
+  .nav-link:focus-visible::after,
+  .nav-link[aria-current='true']::after {
     transform: scaleX(1);
     transform-origin: left;
   }
