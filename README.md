@@ -1,20 +1,27 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# Sovanora Heritage Hotel & Resort (concept)
 
-# Run and deploy your AI Studio app
+**Live:** [sovanora-heritage-hotel.vercel.app](https://sovanora-heritage-hotel.vercel.app)
 
-This contains everything you need to run your app locally.
+Concept website for a fictional luxury heritage hotel in Battambang, Cambodia, inspired by traditional Khmer architecture. Built as a design and front-end showcase.
 
-View your app in AI Studio: https://ai.studio/apps/e94dac8e-2ccf-4d65-8dc8-690d9d8510fd
+<!-- Add a screenshot or GIF of the hero here -->
+<!-- ![Sovanora](docs/hero.png) -->
 
-## Run Locally
+## What's on the page
 
-**Prerequisites:**  Node.js
+- Video hero with a loading intro and a section rail for navigation
+- 3D estate explorer (three.js)
+- Story, stays, dining, experiences and gallery sections
+- Booking flow: quick-book bar, guest stepper, reservation section and a mobile booking bar
+- Smooth scrolling and scroll-triggered reveals
 
+## Tech
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+React · TypeScript · Vite · Tailwind CSS · three.js · GSAP · Motion · Lenis · deployed on Vercel
+
+## Run it
+
+```bash
+npm install
+npm run dev
+```
