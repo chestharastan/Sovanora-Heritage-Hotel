@@ -36,7 +36,10 @@ export const Footer: React.FC = () => {
             <ul className="mt-4 space-y-3">
               <li className="flex items-start gap-3">
                 <MapPin className="w-4 h-4 mt-1 shrink-0 text-silk" aria-hidden="true" />
-                <span>{BRAND_INFO.address}</span>
+                <span>
+                  <span className="block text-paper">Booking office</span>
+                  {BRAND_INFO.bookingOffice}
+                </span>
               </li>
               <li className="flex items-start gap-3">
                 <Phone className="w-4 h-4 mt-1 shrink-0 text-silk" aria-hidden="true" />

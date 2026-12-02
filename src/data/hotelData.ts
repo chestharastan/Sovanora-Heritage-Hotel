@@ -107,8 +107,10 @@ export const BRAND_INFO = {
   fullName: 'Sovanora Heritage Hotel & Resort',
   tagline: 'Discover the Beauty of Stillness.',
   address: '18 Lotus Garden Road, Battambang, Cambodia',
-  phone: '+855 53 740 818',
-  email: 'concierge@sovanora-heritage.example',
+  /** Reservations are handled from Phnom Penh; the hotel itself is in Battambang */
+  bookingOffice: 'Sen Sok, Phnom Penh, Cambodia',
+  phone: '+855 69 260 405',
+  email: 'chesthareahtan@gmail.com',
   coordinates: '13.0957° N, 103.2022° E',
 };
 
