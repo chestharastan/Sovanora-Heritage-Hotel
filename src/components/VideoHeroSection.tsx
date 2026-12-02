@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowDown } from 'lucide-react';
 import { ACCOMMODATIONS, HERO_VIDEO } from '../data/hotelData';
 import { QuickBookBar } from './QuickBookBar';
 import { Reveal, SplitText } from './Reveal';
@@ -272,62 +271,67 @@ export const VideoHeroSection: React.FC = () => {
           }`}
         />
 
-        {/* Vignette: light at the top for the nav, deeper at the bottom for the text and booking bar */}
+        {/* Warm darkening: light at the top for the nav, deepest behind the headline */}
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
             background:
-              'linear-gradient(180deg, rgba(12,22,18,0.45) 0%, rgba(12,22,18,0.05) 28%, rgba(12,22,18,0.15) 55%, rgba(12,22,18,0.78) 100%)',
+              'linear-gradient(180deg, rgba(30,12,8,0.42) 0%, rgba(30,12,8,0.06) 24%, rgba(30,12,8,0.34) 48%, rgba(30,12,8,0.74) 100%)',
           }}
         />
 
-        {/* Opening: headline + booking bar. Fades out as the visitor scrolls into the film. */}
+        {/* Opening: headline, then the laterite booking strip across the foot. Fades as the film starts. */}
         <div
-          className="absolute inset-0 z-10 flex flex-col justify-end px-5 md:px-12 pb-12 md:pb-14"
+          className="absolute inset-0 z-10 flex flex-col justify-end"
           style={{
             opacity: shownOverlay.openingOpacity,
             pointerEvents: shownOverlay.openingOpacity > 0.15 ? 'auto' : 'none',
           }}
         >
-          <div className="max-w-[1280px] w-full mx-auto">
-            <SplitText
-              as="h1"
-              immediate
-              play={introStarted}
-              delay={0.2}
-              text="A quiet Khmer garden hotel in Battambang"
-              className="text-[2.5rem] leading-[1.08] sm:text-6xl lg:text-[4.5rem] text-paper max-w-3xl drop-shadow-[0_2px_20px_rgba(10,20,16,0.35)]"
-            />
-            <Reveal immediate play={introStarted} delay={0.75} stagger={0.15}>
-              <p className="mt-4 text-base sm:text-lg text-paper/90 max-w-xl">
-                24 rooms and villas around a pool and lotus ponds. Breakfast included, from $
-                {lowestPrice} a night.
-              </p>
-              <div className="mt-7 md:mt-9">
+          <div className="pb-7 md:pb-10">
+            <div className="max-w-[1280px] mx-auto px-5 md:px-12 grid lg:grid-cols-12 gap-x-10 gap-y-3 items-end">
+              <SplitText
+                as="h1"
+                immediate
+                play={introStarted}
+                delay={0.2}
+                text="A quiet Khmer garden hotel in Battambang"
+                className="lg:col-span-8 text-[2.75rem] leading-[1.02] sm:text-[4rem] lg:text-[5.5rem] text-paper"
+              />
+              <Reveal immediate play={introStarted} delay={0.7} className="lg:col-span-4 lg:pb-4">
+                <p className="text-base sm:text-lg text-paper/90 max-w-xs">
+                  Breakfast included with every room, from ${lowestPrice} a night.
+                </p>
+              </Reveal>
+            </div>
+          </div>
+          <Reveal immediate play={introStarted} delay={0.85}>
+            <div className="bg-laterite py-6 md:py-7">
+              <div className="max-w-[1280px] mx-auto px-5 md:px-12">
                 <QuickBookBar />
               </div>
-            </Reveal>
-          </div>
+            </div>
+          </Reveal>
         </div>
 
         {/* Middle of the film: a short caption */}
         <div
-          className="absolute bottom-16 inset-x-0 px-5 md:px-12 z-10 pointer-events-none"
+          className="absolute bottom-16 inset-x-0 z-10 pointer-events-none"
           style={{ opacity: shownOverlay.midCaptionOpacity }}
           aria-hidden={shownOverlay.midCaptionOpacity < 0.1}
         >
-          <p className="max-w-[1280px] mx-auto font-display text-2xl md:text-3xl text-paper leading-snug drop-shadow-[0_2px_16px_rgba(10,20,16,0.5)]">
+          <p className="max-w-[1280px] mx-auto px-5 md:px-12 font-display text-2xl md:text-3xl text-paper leading-snug">
             <span className="block max-w-md">Limewashed walls, carved teak and still water.</span>
           </p>
         </div>
 
         {/* End of the film: the brand line */}
         <div
-          className="absolute bottom-16 inset-x-0 px-5 md:px-12 z-10 pointer-events-none"
+          className="absolute bottom-16 inset-x-0 z-10 pointer-events-none"
           style={{ opacity: shownOverlay.closingCaptionOpacity }}
           aria-hidden={shownOverlay.closingCaptionOpacity < 0.1}
         >
-          <p className="max-w-[1280px] mx-auto font-display text-3xl md:text-5xl text-paper leading-tight drop-shadow-[0_2px_16px_rgba(10,20,16,0.5)]">
+          <p className="max-w-[1280px] mx-auto px-5 md:px-12 font-display text-3xl md:text-5xl text-paper leading-tight">
             Discover the beauty of stillness.
           </p>
         </div>
@@ -336,7 +340,7 @@ export const VideoHeroSection: React.FC = () => {
         {!reducedMotion && !videoReady && !loaderMounted && (
           <div
             role="status"
-            className="absolute bottom-6 right-5 md:right-12 z-20 inline-flex items-center gap-2.5 rounded-full bg-night/65 backdrop-blur-sm px-4 py-2 text-sm text-paper"
+            className="absolute top-24 right-5 md:right-12 z-20 inline-flex items-center gap-2.5 rounded-full bg-night/65 backdrop-blur-sm px-4 py-2 text-sm text-paper"
           >
             <span
               className="w-3.5 h-3.5 rounded-full border-2 border-paper/30 border-t-silk animate-spin"
@@ -346,15 +350,8 @@ export const VideoHeroSection: React.FC = () => {
           </div>
         )}
 
-        {/* Scroll cue + film progress */}
+        {/* Film progress: a saffron line along the foot */}
         <div className="absolute bottom-0 inset-x-0 z-20 pointer-events-none">
-          <div
-            className="max-w-[1280px] mx-auto px-5 md:px-12 pb-3 flex items-center gap-2 text-sm text-paper/80 transition-opacity"
-            style={{ opacity: progress > 0.02 ? 0 : 1 }}
-          >
-            <ArrowDown className="w-3.5 h-3.5 animate-drift" aria-hidden="true" />
-            <span>Scroll to explore</span>
-          </div>
           <div className="h-[3px] w-full bg-paper/15">
             <div
               className="h-full bg-silk transition-[width] duration-75"

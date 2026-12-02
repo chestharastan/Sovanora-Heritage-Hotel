@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Expand, X } from 'lucide-react';
 import { GALLERY_ITEMS, GalleryItem } from '../data/hotelData';
 import { setScrollLocked } from '../utils/motion';
-import { Reveal, SplitText, useDialogEnter } from './Reveal';
+import { Reveal, useDialogEnter } from './Reveal';
 
 type Filter = 'All' | GalleryItem['category'];
 
@@ -51,9 +51,11 @@ export const GallerySection: React.FC = () => {
     <section id="gallery" className="bg-celadon py-20 md:py-28" aria-labelledby="gallery-heading">
       <div className="max-w-[1280px] mx-auto px-5 md:px-12">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
-          <SplitText id="gallery-heading" text="Photos" className="text-4xl sm:text-5xl leading-[1.1]" />
+          <h2 id="gallery-heading" className="text-[2.75rem] sm:text-[3.5rem] leading-[1.04]">
+            Photos
+          </h2>
 
-          <Reveal stagger={0.05} className="flex flex-wrap gap-2" role="group" aria-label="Filter photos">
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Filter photos">
             {FILTERS.map((f) => {
               const selected = f === filter;
               return (
@@ -65,7 +67,7 @@ export const GallerySection: React.FC = () => {
                     setFilter(f);
                     setLightboxIndex(null);
                   }}
-                  className={`rounded-full px-4 py-2 text-[0.95rem] transition-colors ${
+                  className={`rounded px-4 py-2 text-[0.95rem] transition-colors ${
                     selected
                       ? 'bg-jade text-paper'
                       : 'bg-paper/70 text-teak hover:bg-paper'
@@ -75,11 +77,11 @@ export const GallerySection: React.FC = () => {
                 </button>
               );
             })}
-          </Reveal>
+          </div>
         </div>
 
         {/* Keyed by filter so a new selection plays the reveal again */}
-        <Reveal key={filter} as="ul" variant="scale" stagger={0.07} className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4">
+        <Reveal key={filter} as="ul" variant="scale" stagger={0.07} className="grid grid-cols-2 md:grid-cols-3 gap-2 md:gap-3">
           {items.map((item, idx) => {
             const featured = filter === 'All' && idx === 0;
             return (
@@ -87,25 +89,17 @@ export const GallerySection: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setLightboxIndex(idx)}
-                  className="group relative block w-full h-full overflow-hidden rounded-xl bg-celadon-deep"
+                  className="group relative block w-full h-full overflow-hidden bg-celadon-deep"
                   aria-label={`Open photo: ${item.title}`}
                 >
                   <img
                     src={item.image}
                     alt=""
-                    className={`w-full h-full object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.07] ${
+                    className={`w-full h-full object-cover transition-transform duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03] ${
                       featured ? 'aspect-square md:aspect-auto' : 'aspect-square'
                     }`}
                     loading="lazy"
                   />
-                  {/* Caption rises and the gradient deepens on hover */}
-                  <span className="absolute inset-0 bg-gradient-to-t from-night/75 via-night/0 to-transparent opacity-70 transition-opacity duration-500 group-hover:opacity-100" />
-                  <span className="absolute inset-x-0 bottom-0 p-3 sm:p-4 text-left text-sm sm:text-[0.95rem] text-paper transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1">
-                    {item.title}
-                    <span className="hidden sm:block max-h-0 overflow-hidden text-[0.85rem] text-paper/80 opacity-0 transition-all duration-500 group-hover:max-h-12 group-hover:opacity-100">
-                      {item.caption}
-                    </span>
-                  </span>
                   <span
                     className="absolute right-3 top-3 w-9 h-9 inline-flex items-center justify-center rounded-full bg-paper/90 text-teak opacity-0 scale-75 transition-all duration-500 group-hover:opacity-100 group-hover:scale-100"
                     aria-hidden="true"
@@ -149,7 +143,7 @@ export const GallerySection: React.FC = () => {
               key={current.id}
               src={current.image}
               alt={current.caption}
-              className="max-h-full max-w-full object-contain rounded-lg animate-fade-scale-in"
+              className="max-h-full max-w-full object-contain animate-fade-scale-in"
               onClick={(e) => e.stopPropagation()}
             />
             {items.length > 1 && (
@@ -180,10 +174,6 @@ export const GallerySection: React.FC = () => {
             )}
           </div>
 
-          <div className="text-center max-w-xl mx-auto" onClick={(e) => e.stopPropagation()}>
-            <p className="font-display text-2xl text-paper">{current.title}</p>
-            <p className="mt-1 text-paper/75">{current.caption}</p>
-          </div>
         </div>
       )}
     </section>

@@ -1,7 +1,6 @@
 import React from 'react';
 import { Mail, MapPin, Phone } from 'lucide-react';
 import { BRAND_INFO } from '../data/hotelData';
-import { Reveal } from './Reveal';
 
 const LINKS = [
   { label: 'About', href: '#story' },
@@ -17,9 +16,9 @@ export const Footer: React.FC = () => {
   const tel = BRAND_INFO.phone.replace(/\s/g, '');
 
   return (
-    <footer className="bg-night text-paper/80 pt-16 md:pt-20 pb-28 sm:pb-12">
+    <footer className="bg-laterite-deep text-paper/80 pt-16 md:pt-20 pb-28 sm:pb-12 overflow-hidden">
       <div className="max-w-[1280px] mx-auto px-5 md:px-12">
-        <Reveal stagger={0.12} className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-paper/12">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-paper/15">
           <div className="md:col-span-5">
             <a
               href="#hero-section"
@@ -69,7 +68,15 @@ export const Footer: React.FC = () => {
               ))}
             </ul>
           </nav>
-        </Reveal>
+        </div>
+
+        {/* The page's one type moment: the name, set across the full width */}
+        <p
+          aria-hidden="true"
+          className="mt-10 font-display text-paper leading-[0.8] tracking-[0.06em] whitespace-nowrap select-none text-[clamp(3rem,calc((100vw_-_6rem)/5.05),14.6rem)]"
+        >
+          SOVANORA
+        </p>
 
         <div className="pt-8 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm text-paper/55">
           <p>

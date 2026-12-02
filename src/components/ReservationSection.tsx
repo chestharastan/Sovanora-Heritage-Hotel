@@ -13,7 +13,7 @@ import {
   validateReservationInput,
 } from '../utils/bookingLogic';
 import { GuestStepper } from './GuestStepper';
-import { CountUp, Reveal, SplitText } from './Reveal';
+import { CountUp } from './Reveal';
 import { scrollToElement } from '../utils/motion';
 
 type FieldErrors = Partial<Record<keyof ReservationInput, string>>;
@@ -137,13 +137,14 @@ export const ReservationSection: React.FC = () => {
     <section id="reservation" className="bg-paper py-20 md:py-28" aria-labelledby="reservation-heading">
       <div className="max-w-[1280px] mx-auto px-5 md:px-12">
         <div className="max-w-2xl mb-10 md:mb-14">
-          <SplitText
+          <h2
             id="reservation-heading"
             tabIndex={-1}
-            text="Book your stay"
-            className="text-4xl sm:text-5xl leading-[1.1] focus:outline-none"
-          />
-          <Reveal delay={0.15} as="p" className="mt-4 text-[1.0625rem] text-teak/80">
+            className="text-[2.75rem] sm:text-[3.5rem] leading-[1.04] focus:outline-none"
+          >
+            Book your stay
+          </h2>
+          <p className="mt-4 text-[1.0625rem] text-teak/80">
             Three quick steps. You don’t pay anything now. Prefer to talk? Call{' '}
             <a
               href={`tel:${BRAND_INFO.phone.replace(/\s/g, '')}`}
@@ -152,7 +153,7 @@ export const ReservationSection: React.FC = () => {
               {BRAND_INFO.phone}
             </a>
             .
-          </Reveal>
+          </p>
         </div>
 
         {confirmation ? (
@@ -162,12 +163,12 @@ export const ReservationSection: React.FC = () => {
             onNew={startNewBooking}
           />
         ) : (
-          <Reveal stagger={0.15} className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
             <form
               id="booking-form"
               onSubmit={handleSubmit}
               noValidate
-              className="lg:col-span-7 rounded-3xl bg-white border border-teak/10 p-5 sm:p-8 divide-y divide-teak/10"
+              className="lg:col-span-7 rounded-md bg-white/70 border border-teak/12 p-5 sm:p-8 divide-y divide-teak/12"
             >
               {/* Step 1 */}
               <Step n={1} title="Dates and guests">
@@ -237,7 +238,7 @@ export const ReservationSection: React.FC = () => {
                     return (
                       <label
                         key={option.id}
-                        className={`relative flex items-center gap-3 sm:gap-4 rounded-2xl border p-3 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-silk has-[:focus-visible]:outline-offset-2 ${
+                        className={`relative flex items-center gap-3 sm:gap-4 rounded-md border p-3 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-silk has-[:focus-visible]:outline-offset-2 ${
                           checked
                             ? 'border-jade bg-celadon/60 ring-1 ring-jade'
                             : fits
@@ -266,7 +267,7 @@ export const ReservationSection: React.FC = () => {
                         <img
                           src={option.image}
                           alt=""
-                          className="w-20 h-16 sm:w-28 sm:h-20 rounded-xl object-cover shrink-0"
+                          className="w-20 h-16 sm:w-28 sm:h-20 object-cover shrink-0"
                           loading="lazy"
                         />
                         <span className="flex-1 min-w-0">
@@ -376,7 +377,7 @@ export const ReservationSection: React.FC = () => {
                           type="button"
                           aria-pressed={added}
                           onClick={() => toggleExperience(exp.id)}
-                          className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-[0.95rem] transition-colors ${
+                          className={`inline-flex items-center gap-1.5 rounded border px-3.5 py-2 text-[0.95rem] transition-colors ${
                             added
                               ? 'bg-jade text-paper border-jade'
                               : 'border-teak/20 hover:border-jade'
@@ -412,7 +413,7 @@ export const ReservationSection: React.FC = () => {
 
             {/* Summary + the one submit button */}
             <aside
-              className="lg:col-span-5 lg:sticky lg:top-24 rounded-3xl bg-white border border-teak/10 overflow-hidden"
+              className="lg:col-span-5 lg:sticky lg:top-24 rounded-md bg-laterite text-paper overflow-hidden"
               aria-labelledby="summary-heading"
             >
               <div className="p-5 sm:p-7">
@@ -421,29 +422,29 @@ export const ReservationSection: React.FC = () => {
                     <img
                       src={room.image}
                       alt=""
-                      className="w-16 h-16 rounded-xl object-cover shrink-0"
+                      className="w-16 h-16 object-cover shrink-0"
                     />
                   )}
                   <div>
                     <h3 id="summary-heading" className="text-2xl">
                       Your stay
                     </h3>
-                    <p className={room ? 'font-medium' : 'text-teak/70'}>
+                    <p className={room ? 'font-medium' : 'text-paper/70'}>
                       {room ? room.name : 'No room chosen yet'}
                     </p>
                   </div>
                 </div>
 
                 <dl className="mt-5 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-[0.975rem]">
-                  <dt className="text-teak/70">Check-in</dt>
+                  <dt className="text-paper/70">Check-in</dt>
                   <dd className="text-right">{formatStayDate(draft.checkIn) || 'Not set'}</dd>
-                  <dt className="text-teak/70">Check-out</dt>
+                  <dt className="text-paper/70">Check-out</dt>
                   <dd className="text-right">{formatStayDate(draft.checkOut) || 'Not set'}</dd>
-                  <dt className="text-teak/70">Guests</dt>
+                  <dt className="text-paper/70">Guests</dt>
                   <dd className="text-right">{draft.guests}</dd>
                   {chosenExperiences.length > 0 && (
                     <>
-                      <dt className="text-teak/70">Trips</dt>
+                      <dt className="text-paper/70">Trips</dt>
                       <dd className="text-right">
                         {chosenExperiences.map((e) => e.title).join(', ')}
                       </dd>
@@ -452,25 +453,25 @@ export const ReservationSection: React.FC = () => {
                 </dl>
 
                 {room && nights > 0 ? (
-                  <div className="mt-5 pt-5 border-t border-teak/10 space-y-2 text-[0.975rem]">
+                  <div className="mt-5 pt-5 border-t border-paper/20 space-y-2 text-[0.975rem]">
                     <div className="flex justify-between gap-4">
-                      <span className="text-teak/75">
+                      <span className="text-paper/75">
                         ${estimate.nightlyRate} × {nights} {nights === 1 ? 'night' : 'nights'}
                       </span>
                       <CountUp value={estimate.roomSubtotal} prefix="$" className="tabular-nums" />
                     </div>
                     <div className="flex justify-between gap-4">
-                      <span className="text-teak/75">Service charge (10%)</span>
+                      <span className="text-paper/75">Service charge (10%)</span>
                       <CountUp value={estimate.serviceAndConservationFee} prefix="$" className="tabular-nums" />
                     </div>
-                    <div className="flex justify-between items-baseline gap-4 pt-3 mt-1 border-t border-teak/10">
+                    <div className="flex justify-between items-baseline gap-4 pt-3 mt-1 border-t border-paper/20">
                       <span className="font-medium">Total</span>
                       <CountUp value={estimate.totalEstimate} prefix="$" className="text-3xl font-medium tabular-nums" />
                     </div>
-                    <p className="text-sm text-teak/60 text-right">US dollars</p>
+                    <p className="text-sm text-paper/65 text-right">US dollars</p>
                   </div>
                 ) : (
-                  <p className="mt-5 rounded-xl bg-celadon px-4 py-3 text-[0.95rem] text-teak/80">
+                  <p className="mt-5 rounded bg-laterite-deep px-4 py-3 text-[0.95rem] text-paper/85">
                     {room ? 'Pick your dates to see the total.' : 'Choose a room to see the total price.'}
                   </p>
                 )}
@@ -480,8 +481,8 @@ export const ReservationSection: React.FC = () => {
                     <p className="font-medium">Included free</p>
                     <ul className="mt-2 space-y-1.5">
                       {estimate.complimentaryPerks.map((perk) => (
-                        <li key={perk} className="flex items-start gap-2 text-[0.95rem] text-teak/80">
-                          <Check className="w-4 h-4 text-jade shrink-0 mt-1" aria-hidden="true" />
+                        <li key={perk} className="flex items-start gap-2 text-[0.95rem] text-paper/80">
+                          <Check className="w-4 h-4 text-silk shrink-0 mt-1" aria-hidden="true" />
                           {perk}
                         </li>
                       ))}
@@ -490,7 +491,7 @@ export const ReservationSection: React.FC = () => {
                 )}
 
                 {errorCount > 0 && (
-                  <p role="alert" className="mt-6 flex items-start gap-2 rounded-xl bg-alert/8 px-4 py-3 text-[0.95rem] text-alert">
+                  <p role="alert" className="mt-6 flex items-start gap-2 rounded bg-paper px-4 py-3 text-[0.95rem] text-alert">
                     <AlertCircle className="w-4 h-4 mt-1 shrink-0" aria-hidden="true" />
                     {errorCount === 1
                       ? 'One thing needs fixing above.'
@@ -501,12 +502,12 @@ export const ReservationSection: React.FC = () => {
                 <button type="submit" form="booking-form" className="btn-primary w-full mt-6 py-4 text-base">
                   Request booking
                 </button>
-                <p className="mt-3 text-sm text-center text-teak/65">
+                <p className="mt-3 text-sm text-center text-paper/70">
                   Nothing is charged now. We’ll email you to confirm.
                 </p>
               </div>
             </aside>
-          </Reveal>
+          </div>
         )}
       </div>
     </section>
@@ -523,7 +524,7 @@ const Confirmation: React.FC<{
   const trips = EXPERIENCES.filter((e) => input.experienceIds?.includes(e.id));
 
   return (
-    <div className="max-w-3xl rounded-3xl bg-white border border-teak/10 p-6 sm:p-10">
+    <div className="max-w-3xl rounded-md bg-white/70 border border-teak/12 p-6 sm:p-10">
       <CheckCircle2 className="w-12 h-12 text-jade" aria-hidden="true" />
       <h3 id="confirmation-heading" tabIndex={-1} className="mt-4 text-3xl sm:text-4xl focus:outline-none">
         Booking requested
@@ -533,7 +534,7 @@ const Confirmation: React.FC<{
         <span className="font-medium text-teak">{input.guestEmail}</span> to confirm.
       </p>
 
-      <p className="mt-6 inline-flex flex-wrap items-baseline gap-x-3 rounded-xl bg-celadon px-4 py-3">
+      <p className="mt-6 inline-flex flex-wrap items-baseline gap-x-3 rounded bg-celadon px-4 py-3">
         <span className="text-teak/75">Your reference</span>
         <span className="text-xl font-semibold tracking-wide tabular-nums">{referenceCode}</span>
       </p>

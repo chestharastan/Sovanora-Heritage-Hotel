@@ -4,6 +4,7 @@ import { BookingProvider } from './context/BookingContext';
 import { Navbar } from './components/Navbar';
 import { VideoHeroSection } from './components/VideoHeroSection';
 import { StorySection } from './components/StorySection';
+import { StatementSection } from './components/StatementSection';
 import { StaySection } from './components/StaySection';
 import { EstateExplorerSection } from './components/EstateExplorerSection';
 import { ExperiencesSection } from './components/ExperiencesSection';
@@ -35,6 +36,8 @@ export default function App() {
         <main>
           {/* Scroll-driven arrival film, with the dates/guests bar */}
           <VideoHeroSection />
+          {/* One statement, word by word (the page's dealt moment) */}
+          <StatementSection />
           {/* What the hotel is, in a few lines */}
           <StorySection />
           {/* Rooms side by side, so they're easy to compare */}

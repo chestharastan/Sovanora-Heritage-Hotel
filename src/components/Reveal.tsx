@@ -8,6 +8,7 @@ const VARIANT_FROM = {
   scale: { opacity: 0, y: 24, scale: 0.94 },
   left: { opacity: 0, x: -28 },
   line: { scaleX: 0, transformOrigin: 'left center' },
+  pop: { opacity: 0, scale: 0.3 },
 } as const;
 
 interface RevealProps extends React.HTMLAttributes<HTMLElement> {
@@ -290,3 +291,36 @@ export function useDialogEnter(
     return () => mm.revert();
   }, [open, backdrop, panel]);
 }
+
+/**
+ * A photograph that develops once as it comes into view: from soft, pale greyscale to full
+ * colour, like a print in the tray. Put `data-develop` on the <img>.
+ */
+export const Develop: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className }) => {
+  const ref = useRef<HTMLDivElement | null>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    const img = el?.querySelector<HTMLElement>('[data-develop]');
+    if (!el || !img) return;
+    const mm = gsap.matchMedia();
+    mm.add(MOTION_OK, () => {
+      gsap.fromTo(
+        img,
+        { filter: 'grayscale(1) contrast(0.8) brightness(1.12) blur(3px)' },
+        {
+          filter: 'grayscale(0) contrast(1) brightness(1) blur(0px)',
+          duration: 2.4,
+          ease: 'power2.out',
+          clearProps: 'filter',
+          scrollTrigger: { trigger: el, start: 'top 72%', once: true },
+        }
+      );
+    });
+    return () => mm.revert();
+  }, []);
+  return (
+    <div ref={ref} className={className}>
+      {children}
+    </div>
+  );
+};

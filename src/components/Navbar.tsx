@@ -95,10 +95,8 @@ export const Navbar: React.FC = () => {
           <button
             type="button"
             onClick={handleBook}
-            className={`hidden sm:inline-flex items-center justify-center rounded-full px-5 py-2.5 text-[0.95rem] font-medium transition-colors ${
-              light
-                ? 'bg-paper text-jade hover:bg-celadon'
-                : 'bg-jade text-paper hover:bg-jade-dark'
+            className={`hidden sm:inline-flex !py-2.5 !px-5 ${
+              light ? 'btn-secondary text-paper' : 'btn-primary'
             }`}
           >
             Book a room
@@ -107,7 +105,7 @@ export const Navbar: React.FC = () => {
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
-            className={`lg:hidden inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-[0.95rem] border transition-colors ${
+            className={`lg:hidden inline-flex items-center gap-2 rounded px-3.5 py-2 text-[0.95rem] border transition-colors ${
               light ? 'border-paper/40 hover:bg-paper/10' : 'border-teak/20 hover:bg-teak/5'
             }`}
             aria-label={mobileOpen ? 'Close menu' : 'Open menu'}

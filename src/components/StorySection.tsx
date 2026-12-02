@@ -1,7 +1,7 @@
 import React from 'react';
 import { Coffee, Map, UtensilsCrossed, Waves } from 'lucide-react';
 import { IMAGES } from '../data/hotelData';
-import { ImageReveal, Reveal, SplitText } from './Reveal';
+import { Develop } from './Reveal';
 
 const FACTS = [
   {
@@ -28,61 +28,48 @@ const FACTS = [
 
 export const StorySection: React.FC = () => {
   return (
-    <section
-      id="story"
-      className="bg-paper py-20 md:py-28"
-      aria-labelledby="story-heading"
-    >
+    <section id="story" className="bg-paper py-20 md:py-28" aria-labelledby="story-heading">
       <div className="max-w-[1280px] mx-auto px-5 md:px-12 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-        <div className="lg:col-span-6">
-          <SplitText id="story-heading" text="Welcome to Sovanora" className="text-4xl sm:text-5xl leading-[1.1]" />
-          <Reveal delay={0.2}>
-            <p lang="km" className="mt-2 text-xl text-silk-deep" title="“Welcome” in Khmer">
-              សូមស្វាគមន៍
-            </p>
-          </Reveal>
+        <div className="lg:col-span-6 lg:order-2">
+          <h2 id="story-heading" className="text-[2.75rem] sm:text-[3.5rem] leading-[1.04]">
+            Welcome to Sovanora
+          </h2>
+          <p lang="km" className="mt-3 text-xl text-silk-deep" title="“Welcome” in Khmer">
+            សូមស្វាគមន៍
+          </p>
 
-          <Reveal className="mt-6 space-y-4 text-[1.0625rem] text-teak/80 max-w-[60ch]">
+          <div className="mt-7 space-y-4 text-[1.0625rem] text-teak/80 max-w-[60ch]">
             <p>
               Sovanora is a small hotel on Lotus Garden Road in Battambang, Cambodia. It’s built in
               the classic Khmer style, with limewashed walls, carved teak doors and deep tiled roofs
               that keep the rooms cool.
             </p>
-            <p>
-              There are just 24 rooms and villas, set around a pool and two lotus ponds. It’s a place
-              to slow down: swim, eat well, and see the countryside at your own pace.
-            </p>
-          </Reveal>
+            <p>It’s a place to slow down: swim, eat well, and see the countryside at your own pace.</p>
+          </div>
 
-          <Reveal as="ul" className="mt-10 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-7">
+          <ul className="mt-10 grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-6 border-t border-teak/15 pt-8">
             {FACTS.map(({ icon: Icon, title, text }) => (
-              <li key={title} className="flex gap-4">
-                <span className="shrink-0 w-11 h-11 rounded-full bg-celadon text-jade inline-flex items-center justify-center">
-                  <Icon className="w-5 h-5" aria-hidden="true" />
-                </span>
-                <div>
-                  <p className="font-medium text-teak">{title}</p>
-                  <p className="mt-0.5 text-[0.95rem] text-teak/70">{text}</p>
-                </div>
+              <li key={title}>
+                <p className="flex items-center gap-2.5 font-medium text-teak">
+                  <Icon className="w-[18px] h-[18px] text-jade shrink-0" aria-hidden="true" />
+                  {title}
+                </p>
+                <p className="mt-1 text-[0.95rem] text-teak/75">{text}</p>
               </li>
             ))}
-          </Reveal>
+          </ul>
         </div>
 
-        <figure className="lg:col-span-6">
-          <ImageReveal parallax={4} className="aspect-[4/3] lg:aspect-[4/5] overflow-hidden rounded-2xl bg-celadon">
-            <img
-              data-reveal-img
-              src={IMAGES.exterior}
-              alt="The hotel’s limewashed colonnade with teak doors and a stone lotus fountain"
-              className="w-full h-full object-cover"
-              loading="lazy"
-            />
-          </ImageReveal>
-          <figcaption className="mt-3 text-sm text-teak/65">
-            The south colonnade, next to the lotus ponds.
-          </figcaption>
-        </figure>
+        {/* The photograph develops once as it comes into view */}
+        <Develop className="lg:col-span-6 lg:order-1 aspect-[4/5] overflow-hidden bg-celadon-deep">
+          <img
+            data-develop
+            src={IMAGES.exterior}
+            alt="The hotel’s limewashed colonnade with teak doors and a stone lotus fountain"
+            className="w-full h-full object-cover"
+            loading="lazy"
+          />
+        </Develop>
       </div>
     </section>
   );

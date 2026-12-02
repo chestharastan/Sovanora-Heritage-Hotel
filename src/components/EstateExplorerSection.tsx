@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Check, RotateCcw } from 'lucide-react';
 import { ESTATE_FRAMES, HOTEL_LOCATIONS_3D, HotelLocation3D } from '../data/hotelData';
-import { ImageReveal, Reveal, SplitText } from './Reveal';
+import { Reveal } from './Reveal';
 
 /** Pins on the photo are numbered so they match the list beside it. */
 const placeNumber = (loc: HotelLocation3D) => String(Number(loc.number));
@@ -17,17 +17,17 @@ export const EstateExplorerSection: React.FC = () => {
     <section id="explore-3d" className="bg-paper py-20 md:py-28" aria-labelledby="map-heading">
       <div className="max-w-[1280px] mx-auto px-5 md:px-12">
         <div className="max-w-2xl mb-10">
-          <SplitText id="map-heading" text="Find your way around" className="text-4xl sm:text-5xl leading-[1.1]" />
-          <Reveal delay={0.15}>
-            <p className="mt-4 text-[1.0625rem] text-teak/80">
-              Everything is a short, shaded walk from your room. Pick a place to take a closer look.
-            </p>
-          </Reveal>
+          <h2 id="map-heading" className="text-[2.75rem] sm:text-[3.5rem] leading-[1.04]">
+            Find your way around
+          </h2>
+          <p className="mt-4 text-[1.0625rem] text-teak/80">
+            Everything is a short, shaded walk from your room. Pick a place to take a closer look.
+          </p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
           {/* Photo with pins */}
-          <ImageReveal from="left" className="lg:col-span-8 relative aspect-[4/3] sm:aspect-[16/10] overflow-hidden rounded-2xl bg-night">
+          <div className="lg:col-span-8 relative aspect-[4/3] sm:aspect-[16/10] overflow-hidden bg-night">
             <div className="hidden" aria-hidden="true">
               <img src={ESTATE_FRAMES.poolVista} alt="" />
               <img src={ESTATE_FRAMES.courtyardClose} alt="" />
@@ -49,8 +49,9 @@ export const EstateExplorerSection: React.FC = () => {
             />
 
             {!active && (
-              <div className="absolute inset-0">
-                {HOTEL_LOCATIONS_3D.map((loc, i) => (
+              /* This section's entrance: the pins pop in one by one */
+              <Reveal variant="pop" items="[data-pin]" stagger={0.12} delay={0.2} className="absolute inset-0">
+                {HOTEL_LOCATIONS_3D.map((loc) => (
                   <button
                     key={loc.id}
                     type="button"
@@ -59,12 +60,7 @@ export const EstateExplorerSection: React.FC = () => {
                     className="group absolute -translate-x-1/2 -translate-y-1/2 flex items-center gap-2"
                     aria-label={`Show ${loc.title}`}
                   >
-                    <span className="relative inline-flex">
-                      <span
-                        className="absolute inset-0 rounded-full bg-paper animate-pin-pulse"
-                        style={{ animationDelay: `${i * 0.35}s` }}
-                        aria-hidden="true"
-                      />
+                    <span data-pin className="relative inline-flex">
                       <span className="relative w-9 h-9 rounded-full bg-paper text-jade font-semibold inline-flex items-center justify-center shadow-[0_4px_16px_rgba(10,20,16,0.45)] transition-[transform,background-color,color] duration-300 group-hover:scale-110 group-hover:bg-jade group-hover:text-paper group-focus-visible:bg-jade group-focus-visible:text-paper">
                         {placeNumber(loc)}
                       </span>
@@ -74,23 +70,23 @@ export const EstateExplorerSection: React.FC = () => {
                     </span>
                   </button>
                 ))}
-              </div>
+              </Reveal>
             )}
 
             {active && (
               <button
                 type="button"
                 onClick={() => setActiveId(null)}
-                className="absolute top-4 left-4 inline-flex items-center gap-2 rounded-full bg-paper px-4 py-2 text-[0.95rem] font-medium text-teak shadow hover:bg-celadon"
+                className="absolute top-4 left-4 inline-flex items-center gap-2 rounded bg-paper px-4 py-2 text-[0.95rem] font-medium text-teak shadow hover:bg-celadon"
               >
                 <RotateCcw className="w-4 h-4" aria-hidden="true" />
                 Show the whole hotel
               </button>
             )}
-          </ImageReveal>
+          </div>
 
           {/* List of places */}
-          <Reveal as="ol" stagger={0.08} delay={0.3} className="lg:col-span-4 divide-y divide-teak/10 border-y border-teak/10">
+          <ol className="lg:col-span-4 divide-y divide-teak/15 border-y border-teak/15">
             {HOTEL_LOCATIONS_3D.map((loc) => {
               const isOpen = loc.id === activeId;
               return (
@@ -128,7 +124,7 @@ export const EstateExplorerSection: React.FC = () => {
                 </li>
               );
             })}
-          </Reveal>
+          </ol>
         </div>
       </div>
     </section>

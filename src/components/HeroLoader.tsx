@@ -51,7 +51,7 @@ export const HeroLoader: React.FC<HeroLoaderProps> = ({
   useLayoutEffect(() => {
     const root = document.documentElement;
     const previousBackground = root.style.backgroundColor;
-    root.style.backgroundColor = 'var(--color-night)';
+    root.style.backgroundColor = 'var(--color-laterite)';
     const tween = gsap.from(contentRef.current, { opacity: 0, y: 14, duration: 0.9, ease: 'expo.out' });
     return () => {
       tween.kill();
@@ -117,7 +117,7 @@ export const HeroLoader: React.FC<HeroLoaderProps> = ({
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={0}
-      className="fixed inset-0 z-[80] bg-night text-paper flex items-center justify-center"
+      className="fixed inset-0 z-[80] bg-laterite text-paper flex items-center justify-center"
       style={{ clipPath: 'inset(0% 0% 0% 0%)' }}
     >
       <div ref={contentRef} className="flex flex-col items-center">

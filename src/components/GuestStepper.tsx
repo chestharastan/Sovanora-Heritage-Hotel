@@ -6,14 +6,18 @@ interface GuestStepperProps {
   id: string;
   value: number;
   onChange: (value: number) => void;
-  /** Compact variant for the hero bar */
-  compact?: boolean;
+  /** light: limewash controls for the laterite booking strip in the hero */
+  tone?: 'default' | 'light';
 }
 
 /** A − 2 + control. Easier to use on phones than a select. */
-export const GuestStepper: React.FC<GuestStepperProps> = ({ id, value, onChange, compact }) => {
-  const size = compact ? 'w-8 h-8' : 'w-10 h-10';
-  const buttonClass = `${size} shrink-0 inline-flex items-center justify-center rounded-full border border-teak/20 text-teak transition-colors hover:border-jade hover:bg-jade/5 disabled:opacity-35 disabled:hover:border-teak/20 disabled:hover:bg-transparent`;
+export const GuestStepper: React.FC<GuestStepperProps> = ({ id, value, onChange, tone = 'default' }) => {
+  const light = tone === 'light';
+  const buttonClass = `w-10 h-10 shrink-0 inline-flex items-center justify-center rounded-full border transition-[transform,background-color,border-color] duration-200 hover:-translate-y-px active:scale-95 disabled:opacity-35 disabled:hover:translate-y-0 ${
+    light
+      ? 'border-paper/40 text-paper hover:border-paper hover:bg-paper/10'
+      : 'border-teak/20 text-teak hover:border-jade hover:bg-jade/5'
+  }`;
 
   return (
     <div className="flex items-center gap-3" role="group" aria-labelledby={`${id}-label`}>
@@ -29,7 +33,9 @@ export const GuestStepper: React.FC<GuestStepperProps> = ({ id, value, onChange,
       <output
         id={id}
         aria-live="polite"
-        className={`min-w-[4.5rem] text-center ${compact ? 'text-base' : 'text-lg'} font-medium tabular-nums`}
+        className={`min-w-[5rem] text-center tabular-nums ${
+          light ? 'font-display text-[1.75rem] leading-none text-paper' : 'text-lg font-medium'
+        }`}
       >
         {value} {value === 1 ? 'guest' : 'guests'}
       </output>
