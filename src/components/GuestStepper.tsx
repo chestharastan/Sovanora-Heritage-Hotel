@@ -6,7 +6,7 @@ interface GuestStepperProps {
   id: string;
   value: number;
   onChange: (value: number) => void;
-  /** light: limewash controls for the laterite booking strip in the hero */
+  /** light: limewash controls for the paddy booking strip in the hero */
   tone?: 'default' | 'light';
 }
 

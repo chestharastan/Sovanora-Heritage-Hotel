@@ -16,7 +16,7 @@ export const Footer: React.FC = () => {
   const tel = BRAND_INFO.phone.replace(/\s/g, '');
 
   return (
-    <footer className="bg-laterite-deep text-paper/80 pt-16 md:pt-20 pb-28 sm:pb-12 overflow-hidden">
+    <footer className="bg-paddy-deep text-paper/80 pt-16 md:pt-20 pb-28 sm:pb-12 overflow-hidden">
       <div className="max-w-[1280px] mx-auto px-5 md:px-12">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-paper/15">
           <div className="md:col-span-5">

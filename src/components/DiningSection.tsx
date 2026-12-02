@@ -13,11 +13,11 @@ export const DiningSection: React.FC = () => {
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
-    <section id="dining" className="bg-laterite text-paper py-20 md:py-28" aria-labelledby="dining-heading">
+    <section id="dining" className="bg-paddy text-paper py-20 md:py-28" aria-labelledby="dining-heading">
       <div className="max-w-[1280px] mx-auto px-5 md:px-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
           <div className="lg:col-span-7 lg:order-2 group">
-            <div className="aspect-[4/3] overflow-hidden bg-laterite-deep">
+            <div className="aspect-[4/3] overflow-hidden bg-paddy-deep">
               <img
                 src={IMAGES.lotusDining}
                 alt="Lotus & Ember, the hotel’s open-air restaurant beside the pool, lit by lanterns"
@@ -73,7 +73,7 @@ export const DiningSection: React.FC = () => {
           </div>
         </div>
 
-        <div id="tasting-menu" hidden={!menuOpen} className="mt-12 bg-laterite-deep p-6 sm:p-10">
+        <div id="tasting-menu" hidden={!menuOpen} className="mt-12 bg-paddy-deep p-6 sm:p-10">
           <h3 className="text-[2rem] leading-tight">Four-course tasting dinner</h3>
           <p className="mt-2 text-paper/75">Served every evening. Each course comes with a suggested drink.</p>
           {/* Opening the menu is the visitor's action, so the courses answer it as they appear */}

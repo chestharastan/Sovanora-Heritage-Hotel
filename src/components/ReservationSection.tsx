@@ -413,7 +413,7 @@ export const ReservationSection: React.FC = () => {
 
             {/* Summary + the one submit button */}
             <aside
-              className="lg:col-span-5 lg:sticky lg:top-24 rounded-md bg-laterite text-paper overflow-hidden"
+              className="lg:col-span-5 lg:sticky lg:top-24 rounded-md bg-paddy text-paper overflow-hidden"
               aria-labelledby="summary-heading"
             >
               <div className="p-5 sm:p-7">
@@ -471,7 +471,7 @@ export const ReservationSection: React.FC = () => {
                     <p className="text-sm text-paper/65 text-right">US dollars</p>
                   </div>
                 ) : (
-                  <p className="mt-5 rounded bg-laterite-deep px-4 py-3 text-[0.95rem] text-paper/85">
+                  <p className="mt-5 rounded bg-paddy-deep px-4 py-3 text-[0.95rem] text-paper/85">
                     {room ? 'Pick your dates to see the total.' : 'Choose a room to see the total price.'}
                   </p>
                 )}

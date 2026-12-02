@@ -69,7 +69,7 @@ export const StaySection: React.FC = () => {
   };
 
   return (
-    <section id="stay" className="bg-laterite text-paper py-20 md:py-28" aria-labelledby="stay-heading">
+    <section id="stay" className="bg-paddy text-paper py-20 md:py-28" aria-labelledby="stay-heading">
       <div className="max-w-[1280px] mx-auto px-5 md:px-12">
         <div className="max-w-2xl mb-10 md:mb-14">
           <h2 id="stay-heading" className="text-[2.75rem] sm:text-[3.5rem] leading-[1.04]">
@@ -90,7 +90,7 @@ export const StaySection: React.FC = () => {
                 <button
                   type="button"
                   onClick={(e) => openDetails(room, e.currentTarget)}
-                  className={`relative block md:col-span-7 aspect-[4/3] overflow-hidden bg-laterite-deep ${flip ? 'md:order-2' : ''}`}
+                  className={`relative block md:col-span-7 aspect-[4/3] overflow-hidden bg-paddy-deep ${flip ? 'md:order-2' : ''}`}
                   aria-label={`See photos and details of the ${room.name}`}
                 >
                   {/* The offer's entrance: each photograph wipes open once */}

@@ -246,7 +246,7 @@ export const VideoHeroSection: React.FC = () => {
 
       <div
         ref={pinRef}
-        className="relative h-[100svh] min-h-[640px] w-full overflow-hidden bg-night"
+        className="relative h-[100svh] min-h-[520px] w-full overflow-hidden bg-night"
       >
         {/* Immediate First-Frame Poster Layer — guarantees zero blank frame while video initializes */}
         <img
@@ -276,11 +276,21 @@ export const VideoHeroSection: React.FC = () => {
           className="absolute inset-0 pointer-events-none"
           style={{
             background:
-              'linear-gradient(180deg, rgba(30,12,8,0.42) 0%, rgba(30,12,8,0.06) 24%, rgba(30,12,8,0.34) 48%, rgba(30,12,8,0.74) 100%)',
+              'linear-gradient(180deg, rgba(6,18,13,0.42) 0%, rgba(6,18,13,0.06) 24%, rgba(6,18,13,0.32) 48%, rgba(6,18,13,0.72) 100%)',
           }}
         />
 
-        {/* Opening: headline, then the laterite booking strip across the foot. Fades as the film starts. */}
+        {/* Phones: the taller booking band lifts the headline into the bright sky, so deepen it there */}
+        <div
+          className="absolute inset-0 pointer-events-none sm:hidden"
+          style={{
+            background:
+              'linear-gradient(180deg, transparent 12%, rgba(6,18,13,0.55) 38%, rgba(6,18,13,0.45) 62%, transparent 80%)',
+          }}
+        />
+
+        {/* Opening: headline, then a see-through paddy-green booking band over the foot of the photo,
+            so the film fills the whole screen. Fades as the film starts. */}
         <div
           className="absolute inset-0 z-10 flex flex-col justify-end"
           style={{
@@ -306,7 +316,7 @@ export const VideoHeroSection: React.FC = () => {
             </div>
           </div>
           <Reveal immediate play={introStarted} delay={0.85}>
-            <div className="bg-laterite py-6 md:py-7">
+            <div className="bg-gradient-to-b from-paddy/30 to-paddy/70 backdrop-blur-[6px] border-t border-paper/20 py-6 md:py-7">
               <div className="max-w-[1280px] mx-auto px-5 md:px-12">
                 <QuickBookBar />
               </div>

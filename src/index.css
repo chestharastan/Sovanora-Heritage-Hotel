@@ -1,23 +1,23 @@
 @import "tailwindcss";
 
 /*
-  Sovanora design tokens: "Laterite & lotus" (see DESIGN.md).
-  Angkor laterite owns whole regions; limewash for reading; saffron is the one action colour.
-  Token names are kept from the previous system so every component follows the new values.
+  Sovanora design tokens: "Paddy & lotus" (see DESIGN.md).
+  Deep rice-paddy green owns whole regions; limewash for reading; saffron is the one action colour.
+  Token names jade/teak/silk/celadon are kept from earlier systems so components follow the new values.
 */
 @theme {
   --color-paper: #EEEAE2; /* limewash */
   --color-celadon: #E3DDD2; /* limewash shade */
   --color-celadon-deep: #D6CEC0;
-  --color-jade: #7A2E1D; /* laterite: links, icons, selected states */
-  --color-jade-dark: #5A2014;
-  --color-laterite: #7A2E1D;
-  --color-laterite-deep: #5A2014;
+  --color-jade: #173A2C; /* paddy green: links, icons, selected states */
+  --color-jade-dark: #0F2A1F;
+  --color-paddy: #173A2C;
+  --color-paddy-deep: #0F2A1F;
   --color-teak: #23170F; /* ink */
   --color-silk: #E0952B; /* saffron */
   --color-silk-deep: #9A5610; /* saffron dark enough for text on limewash */
   --color-lotus: #D9879A;
-  --color-night: #2A120C;
+  --color-night: #0B1A14;
   --color-alert: #A3361F;
 
   --font-display: 'Forum', 'Times New Roman', serif;
@@ -33,9 +33,9 @@
     /* Keep the layout from shifting when scrolling is locked (loader, dialogs). */
     scrollbar-gutter: stable;
     /* Browser surfaces carry the palette too */
-    scrollbar-color: color-mix(in srgb, var(--color-laterite) 70%, transparent) var(--color-paper);
-    caret-color: var(--color-laterite);
-    accent-color: var(--color-laterite);
+    scrollbar-color: color-mix(in srgb, var(--color-paddy) 70%, transparent) var(--color-paper);
+    caret-color: var(--color-paddy);
+    accent-color: var(--color-paddy);
   }
 
   /* Smooth scrolling (Lenis) */
@@ -153,7 +153,7 @@
     background-color: #EBA43F;
     box-shadow: 0 6px 14px -6px rgb(35 23 15 / 0.45);
   }
-  /* Secondary takes its colour from the section it sits in (ink on limewash, limewash on laterite) */
+  /* Secondary takes its colour from the section it sits in (ink on limewash, limewash on paddy) */
   .btn-secondary {
     border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
     color: inherit;

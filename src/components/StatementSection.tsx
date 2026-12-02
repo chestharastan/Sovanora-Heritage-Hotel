@@ -9,12 +9,12 @@ const WORDS: Array<{ text: string; strong?: boolean }> = [
   ...'Carved teak, limewashed walls, and nothing to plan until breakfast.'.split(' ').map((text) => ({ text })),
 ];
 
-const RESTING = 'rgb(238 234 226 / 0.6)'; // limewash at "half ink": readable (≥3:1 on laterite)
+const RESTING = 'rgb(238 234 226 / 0.6)'; // limewash at "half ink": readable (≥3:1 on paddy)
 const INK = 'rgb(238 234 226)';
-const ACCENT = '#E9A3B3'; // lotus, lifted for contrast on laterite
+const ACCENT = '#E9A3B3'; // lotus, lifted for contrast on paddy
 
 /**
- * One large statement on laterite (Taste Skill's dealt moment, `word-highlight`).
+ * One large statement on paddy (Taste Skill's dealt moment, `word-highlight`).
  * Words rest at half ink and turn to full ink as they cross the middle of the screen;
  * scrolling back up runs it in reverse.
  */
@@ -42,7 +42,7 @@ export const StatementSection: React.FC = () => {
     <section
       ref={ref}
       aria-label="Sovanora in a sentence"
-      className="bg-laterite text-paper min-h-[80svh] flex items-center py-24 md:py-32"
+      className="bg-paddy text-paper min-h-[80svh] flex items-center py-24 md:py-32"
     >
       <div className="max-w-[1280px] w-full mx-auto px-5 md:px-12">
         <p className="font-display text-[2.4rem] leading-[1.12] sm:text-[3.4rem] lg:text-[4.6rem] lg:leading-[1.06] max-w-[22ch]">

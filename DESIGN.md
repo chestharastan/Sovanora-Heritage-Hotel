@@ -1,17 +1,18 @@
-# Design: Laterite & lotus
+# Design: Paddy & lotus
 
 Chosen by the client (Dec 2026) to replace the earlier pale-ground, serif, gold-accent look,
-which reads as an AI default. Mode: Persuade.
+which reads as an AI default. Mode: Persuade. First built in Angkor laterite red-brown; the client
+then switched the region colour to deep rice-paddy green and asked for a full-screen hero photo.
 
 ## World
-Angkor's laterite stone, limewashed plaster, saffron robes, lotus. Colour owns whole regions:
-laterite bands are page structure, not accents.
+Rice paddies, limewashed plaster, saffron robes, lotus. Colour owns whole regions:
+paddy-green bands are page structure, not accents.
 
-## Colour (Committed strategy, laterite ~40-50% of the page)
+## Colour (Committed strategy, paddy green ~40-50% of the page)
 | Role | Token | Hex |
 |---|---|---|
-| Laterite, region ground | `laterite` | #7A2E1D |
-| Laterite deep, footer, hovers | `laterite-deep` | #5A2014 |
+| Paddy green, region ground | `paddy` (also `jade`) | #173A2C |
+| Paddy deep, footer, hovers | `paddy-deep` | #0F2A1F |
 | Limewash, reading ground | `paper` | #EEEAE2 |
 | Limewash shade, quiet panels | `celadon` | #E3DDD2 |
 | Ink, text | `teak` | #23170F |
@@ -23,6 +24,10 @@ laterite bands are page structure, not accents.
 ## Type
 Display: Forum (inscriptional Roman capitals, sharp wedge serifs). Text: Kantumruy Pro
 (Cambodian-designed). Display max 6rem, body 16-17px, measure under 70ch.
+
+## Hero
+The film fills the whole screen; the booking fields sit on a see-through paddy band (75%, light
+blur for legibility) over the foot of the photo.
 
 ## Shape
 Photographs square-cornered, no captions under them. One button style: saffron fill, ink text,
